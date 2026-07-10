@@ -1,7 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Shield } from 'lucide-react'
+import { ArrowRight, Shield } from 'lucide-react'
 import { getAllPosts } from '@/lib/blog'
 import SeriesPageLayout, { type SeriesChapter } from '@/components/SeriesPageLayout'
+
+export const metadata: Metadata = {
+  title: 'Solana Security Series',
+  description: 'Reviewer-focused research on Solana account creation, Anchor initialization, CPI state, and Token2022 security semantics.',
+  alternates: { canonical: '/solana-security' },
+  openGraph: {
+    title: 'Solana Security Series',
+    description: 'A practical playbook for tracing real Solana attack surfaces.',
+    url: '/solana-security',
+  },
+}
 
 function extractSeriesNumber(slug: string): number {
   const match = slug.match(/solana-security-series-(\d+)/i)
@@ -42,44 +54,41 @@ export default function SolanaSecuritySeriesPage() {
       badgeIcon={<Shield className="w-4 h-4" />}
       badgeLabel="Solana security series"
       title="Solana Security Series"
+      seriesPath="/solana-security"
       subtitle="A reviewer-focused walkthrough of real Solana security patterns, from account creation pitfalls to Token2022 extension semantics."
-      heroGradient="bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.22),transparent_35%),radial-gradient(circle_at_85%_20%,rgba(20,184,166,0.22),transparent_40%),radial-gradient(circle_at_50%_85%,rgba(15,23,42,0.35),transparent_45%)]"
+      heroGradient=""
       chapters={chapters}
       chaptersHeading="Read the series like a playbook"
       emptyText="The Solana Security chapters will appear here as soon as they are published."
       bottomSection={
         <>
           {/* Focus areas */}
-          <div className="space-y-6 mb-12">
+          <div className="mb-12 space-y-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.16em] text-gray-400 dark:text-slate-500">Series focus</p>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Security-research ready</h2>
+              <div className="eyebrow">Series focus</div>
+              <h2 className="display-balance mt-5 text-4xl font-extrabold text-[var(--color-ink)] sm:text-5xl">A playbook for real program behavior.</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {focusAreas.map((area) => (
-                <div key={area.title} className="rounded-2xl bg-white dark:bg-slate-900/60 border border-gray-200 dark:border-slate-800 p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{area.title}</h3>
-                  <p className="text-gray-500 dark:text-slate-400">{area.description}</p>
+                <div key={area.title} className="surface-card min-h-[14rem] p-6">
+                  <h3 className="text-lg font-extrabold tracking-[-0.03em] text-[var(--color-ink)]">{area.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-[var(--color-muted)]">{area.description}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Research cadence */}
-          <div className="rounded-2xl bg-white dark:bg-slate-900/60 border border-dashed border-gray-200 dark:border-slate-700 p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex flex-col gap-4 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-6 md:flex-row md:items-center md:justify-between md:p-8">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gray-400 dark:text-slate-400">
-                <BookOpen className="w-4 h-4" />
-                Research cadence
-              </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-2">New Solana security drops are queued</h2>
-              <p className="text-gray-500 dark:text-slate-400 mt-2">
-                Expect future chapters on consensus-edge cases, token program extensions, and protocol-specific attack surfaces.
+              <p className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">Keep exploring</p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[var(--color-ink)]">More security research across chains</h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">
+                Browse exploit analysis, protocol internals, cryptography, and DeFi math in the full archive.
               </p>
             </div>
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-800 dark:text-slate-100 font-semibold hover:border-primary-500 transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-3 text-sm font-bold text-[var(--color-canvas)]"
             >
               Browse all posts
               <ArrowRight className="w-4 h-4" />

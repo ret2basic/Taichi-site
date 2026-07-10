@@ -1,13 +1,12 @@
 import { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/blog'
-
-const BASE_URL = 'https://taichiaudit.com'
+import { SITE_URL } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts()
 
   const blogEntries = posts.map((post) => ({
-    url: `${BASE_URL}/blog/${post.slug}`,
+    url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: new Date(post.date),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
@@ -15,32 +14,34 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: BASE_URL,
-      lastModified: new Date(),
+      url: SITE_URL,
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
-      url: `${BASE_URL}/blog`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/blog`,
+      lastModified: posts[0] ? new Date(posts[0].date) : undefined,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: `${BASE_URL}/about`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/about`,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: `${BASE_URL}/morpho`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/morpho`,
+      lastModified: posts.find((post) => post.slug.startsWith('morpho-internals'))
+        ? new Date(posts.find((post) => post.slug.startsWith('morpho-internals'))!.date)
+        : undefined,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: `${BASE_URL}/solana-security`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/solana-security`,
+      lastModified: posts.find((post) => post.slug.startsWith('solana-security-series'))
+        ? new Date(posts.find((post) => post.slug.startsWith('solana-security-series'))!.date)
+        : undefined,
       changeFrequency: 'weekly',
       priority: 0.8,
     },

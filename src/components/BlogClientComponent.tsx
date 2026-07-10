@@ -1,217 +1,352 @@
 'use client'
-import { useState } from 'react'
-import Link from 'next/link'
+
+import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
-import { Calendar, Clock, ArrowRight, Tag } from 'lucide-react'
-import { BlogPost } from '@/lib/blog'
+import Link from 'next/link'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  Clock,
+  Rss,
+  Search,
+  X,
+} from 'lucide-react'
+import type { BlogPost } from '@/lib/blog'
 import { formatDate } from '@/lib/utils'
 
+type BlogPostSummary = Omit<BlogPost, 'content'>
+
 interface BlogClientComponentProps {
-  allPosts: BlogPost[]
+  allPosts: BlogPostSummary[]
   categories: string[]
+}
+
+interface SeriesIndex {
+  title: string
+  label: string
+  description: string
+  href: string
+  count: number
 }
 
 export default function BlogClientComponent({ allPosts, categories }: BlogClientComponentProps) {
   const [selectedCategory, setSelectedCategory] = useState('All')
+  const [query, setQuery] = useState('')
+  const [urlStateReady, setUrlStateReady] = useState(false)
 
-  // Filter posts by selected category
-  const filteredPosts = selectedCategory === 'All'
-    ? allPosts
-    : allPosts.filter(post => post.category === selectedCategory)
-  const morphoInternals = allPosts.filter(post => post.slug.startsWith('morpho-internals'))
-  const morphoLead = morphoInternals.find(post => /part\s*1/i.test(post.title)) || morphoInternals[0]
-  const solanaSeries = allPosts.filter(post => post.slug.startsWith('solana-security-series'))
-  const solanaLead = solanaSeries.find(post => /series-1$/i.test(post.slug)) || solanaSeries[0]
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const requestedCategory = params.get('category')
+    const requestedQuery = params.get('q')
+
+    if (requestedCategory && categories.includes(requestedCategory)) {
+      setSelectedCategory(requestedCategory)
+    }
+    if (requestedQuery) setQuery(requestedQuery)
+    setUrlStateReady(true)
+  }, [categories])
+
+  useEffect(() => {
+    if (!urlStateReady) return
+
+    const url = new URL(window.location.href)
+    if (selectedCategory === 'All') url.searchParams.delete('category')
+    else url.searchParams.set('category', selectedCategory)
+    if (query.trim()) url.searchParams.set('q', query.trim())
+    else url.searchParams.delete('q')
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [query, selectedCategory, urlStateReady])
+
+  const latestPost = allPosts[0]
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+
+  const categoryCounts = useMemo(() => {
+    return allPosts.reduce<Record<string, number>>(
+      (counts, post) => {
+        counts.All += 1
+        counts[post.category] = (counts[post.category] ?? 0) + 1
+        return counts
+      },
+      { All: 0 },
+    )
+  }, [allPosts])
+
+  const filteredPosts = useMemo(() => {
+    return allPosts.filter((post) => {
+      const matchesCategory = selectedCategory === 'All' || post.category === selectedCategory
+      if (!matchesCategory || !normalizedQuery) return matchesCategory
+
+      const searchableText = [
+        post.title,
+        post.excerpt,
+        post.author,
+        post.category,
+        ...post.tags,
+      ]
+        .join(' ')
+        .toLocaleLowerCase()
+
+      return searchableText.includes(normalizedQuery)
+    })
+  }, [allPosts, normalizedQuery, selectedCategory])
+
+  const seriesIndexes: SeriesIndex[] = [
+    {
+      title: 'Morpho Internals',
+      label: 'EVM / DeFi',
+      description: 'Markets, rate models, oracles, vaults, and integration risk.',
+      href: '/morpho',
+      count: allPosts.filter((post) => post.slug.startsWith('morpho-internals')).length,
+    },
+    {
+      title: 'Solana Security',
+      label: 'Solana / Anchor',
+      description: 'Account creation, CPI state, token programs, and griefing edges.',
+      href: '/solana-security',
+      count: allPosts.filter((post) => post.slug.startsWith('solana-security-series')).length,
+    },
+  ]
+
+  const hasActiveFilters = selectedCategory !== 'All' || query.length > 0
+
+  const clearFilters = () => {
+    setSelectedCategory('All')
+    setQuery('')
+  }
 
   return (
     <>
-      {/* Categories */}
-      <div className="flex flex-wrap gap-3 mb-12 justify-center">
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => setSelectedCategory(category)}
-            className={`px-5 py-2.5 rounded-lg border text-sm font-medium transition-colors duration-200 ${
-              selectedCategory === category
-                ? 'bg-primary-500 text-white border-primary-500'
-                : 'bg-white dark:bg-slate-900/60 border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:border-gray-400 dark:hover:border-slate-500 hover:text-gray-900 dark:hover:text-white'
-            }`}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
-
-      {/* Internals Showcase */}
-      <div className="mb-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr,0.95fr]">
-          <Link href="/morpho" className="group block w-full">
-            <div className="relative w-full border border-gray-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900/70 rounded-lg">
-              <div className="flex min-h-[360px] flex-col justify-between">
-                <div>
-                  <div className="mb-8 flex items-center justify-between text-xs font-semibold uppercase text-gray-400 dark:text-slate-500">
-                    <span>Internals Series</span>
-                    <span>{morphoInternals.length} parts</span>
-                  </div>
-                  <p className="text-3xl md:text-4xl font-bold leading-tight text-gray-950 dark:text-white mb-4">
-                    Morpho source code walkthroughs
-                  </p>
-                  <p className="text-lg text-gray-600 dark:text-slate-300 max-w-xl">
-                    Purpose-built notes for DeFi engineers: annotated flows, risk handoffs, and math behind Morpho Blue.
-                  </p>
-                </div>
-                <div className="flex items-center justify-between border-t border-gray-200 pt-5 text-sm text-gray-500 dark:border-slate-800 dark:text-slate-400">
-                  <span>Morpho Blue</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </div>
+      {latestPost ? (
+        <section aria-labelledby="latest-research" className="py-10 sm:py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <p className="eyebrow">Latest field note</p>
+                <h2 id="latest-research" className="display-balance mt-3 text-2xl font-extrabold text-[var(--color-ink)] sm:text-3xl">
+                  Start with what we are reading now.
+                </h2>
               </div>
-            </div>
-          </Link>
-          <div className="space-y-5">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Internals series</h2>
-            <p className="text-lg text-gray-600 dark:text-slate-300">A deep-dive into the Morpho codebase. This is a line-by-line level walkthrough that you rarely find elsewhere.</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/morpho" className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-primary-500 text-white font-semibold hover:bg-primary-400 transition-colors">
-                View the series
-                <ArrowRight className="w-4 h-4" />
+              <Link href="#all-research" className="text-link hidden sm:inline-flex">
+                Browse the index <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              {morphoLead && (
-                <Link href={`/blog/${morphoLead.slug}`} className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 font-semibold hover:border-gray-400 dark:hover:border-slate-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                  Start at Part 1
-                </Link>
-              )}
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Solana Security Showcase */}
-      <div className="mb-20">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr,0.95fr]">
-          <Link href="/solana-security" className="group block w-full">
-            <div className="relative w-full border border-gray-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900/70 rounded-lg">
-              <div className="flex min-h-[360px] flex-col justify-between">
-                <div>
-                  <div className="mb-8 flex items-center justify-between text-xs font-semibold uppercase text-gray-400 dark:text-slate-500">
-                    <span>Security Series</span>
-                    <span>{solanaSeries.length} parts</span>
-                  </div>
-                  <p className="text-3xl md:text-4xl font-bold leading-tight text-gray-950 dark:text-white mb-4">
-                    Solana security series
-                  </p>
-                  <p className="text-lg text-gray-600 dark:text-slate-300 max-w-xl">
-                    Reviewer-grade walkthroughs of account creation, token program internals, and real exploit patterns.
-                  </p>
-                </div>
-                <div className="flex items-center justify-between border-t border-gray-200 pt-5 text-sm text-gray-500 dark:border-slate-800 dark:text-slate-400">
-                  <span>Token + System Programs</span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </div>
-          </Link>
-          <div className="space-y-5">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Solana security series</h2>
-            <p className="text-lg text-gray-600 dark:text-slate-300">A tactical series for protocol teams and security researchers mapping real Solana attack surfaces.</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/solana-security" className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-primary-500 text-white font-semibold hover:bg-primary-400 transition-colors">
-                View the series
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              {solanaLead && (
-                <Link href={`/blog/${solanaLead.slug}`} className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 font-semibold hover:border-gray-400 dark:hover:border-slate-500 hover:text-gray-900 dark:hover:text-white transition-colors">
-                  Start at Part 1
-                </Link>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-3 text-sm">
-              <span className="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300">Account creation + PDAs</span>
-              <span className="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300">Token programs + ATA</span>
-              <span className="px-3 py-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300">DoS + extension edges</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* All Posts */}
-      <div>
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
-          {selectedCategory === 'All' ? 'All Articles' : `${selectedCategory} Articles`}
-          <span className="text-lg font-normal text-gray-400 dark:text-slate-500 ml-2">
-            ({filteredPosts.length})
-          </span>
-        </h2>
-
-        {filteredPosts.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-gray-400 dark:text-slate-500">No articles found in this category.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPosts.map((post) => (
-              <Link key={post.slug} href={`/blog/${post.slug}`} className="group">
-                <article className="rounded-xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden hover:border-gray-300 dark:hover:border-slate-700 transition-colors duration-200 h-full">
-                  {post.image && (
-                    <div className="relative h-48 bg-gray-100 dark:bg-slate-800">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(18rem,0.65fr)]">
+              <Link
+                href={`/blog/${latestPost.slug}`}
+                className="group overflow-hidden rounded-[1.5rem] border border-[var(--color-line)] bg-[var(--color-surface)] transition-colors hover:border-[var(--color-line-strong)]"
+              >
+                <article className="grid h-full sm:grid-cols-[minmax(12rem,0.78fr)_minmax(0,1.22fr)]">
+                  <div className="relative min-h-[13rem] overflow-hidden border-b border-[var(--color-line)] bg-[var(--color-panel)] sm:min-h-full sm:border-b-0 sm:border-r">
+                    {latestPost.image ? (
                       <Image
-                        src={post.image}
-                        alt={post.title}
+                        src={latestPost.image}
+                        alt=""
                         fill
-                        className="object-contain group-hover:scale-105 transition-transform duration-200"
+                        priority
+                        sizes="(min-width: 1024px) 32vw, (min-width: 640px) 40vw, 100vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
                       />
-                    </div>
-                  )}
-                  <div className="p-6 flex flex-col h-full">
-                    <div className="flex items-center space-x-3 mb-4">
-                      <span className="inline-flex items-center bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 px-3 py-1 rounded-lg text-xs font-medium">
-                        <Tag className="w-3 h-3 mr-1" />
-                        {post.category}
-                      </span>
-                      {post.featured && (
-                        <span className="bg-yellow-50 dark:bg-yellow-500/10 text-yellow-500 dark:text-yellow-400 px-2 py-1 rounded-lg text-xs font-medium">
-                          Featured
-                        </span>
-                      )}
-                    </div>
+                    ) : (
+                      <div className="micro-grid absolute inset-0 text-white/30" />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    <span className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.11em] text-white backdrop-blur-md">
+                      New research
+                    </span>
+                  </div>
 
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">
-                      {post.title}
+                  <div className="flex min-w-0 flex-col p-5 sm:p-6 lg:p-7">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.68rem] uppercase tracking-[0.09em] text-[var(--color-faint)]">
+                      <span className="text-[var(--color-accent)]">{latestPost.category}</span>
+                      <time dateTime={latestPost.date}>{formatDate(latestPost.date)}</time>
+                      <span>{latestPost.readTime}</span>
+                    </div>
+                    <h3 className="display-balance mt-5 text-[clamp(1.65rem,3vw,2.65rem)] font-extrabold leading-[1.04] text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-accent)]">
+                      {latestPost.title}
                     </h3>
-
-                    <p className="text-sm text-gray-500 dark:text-slate-400 mb-4 line-clamp-3 flex-grow">
-                      {post.excerpt}
+                    <p className="copy-balance mt-4 line-clamp-3 text-sm leading-6 text-[var(--color-muted)] sm:text-base sm:leading-7">
+                      {latestPost.excerpt}
                     </p>
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {post.tags.slice(0, 3).map((tag, index) => (
-                        <span key={index} className="bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 px-2 py-1 rounded text-xs">
-                          {tag}
-                        </span>
-                      ))}
-                      {post.tags.length > 3 && (
-                        <span className="bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 px-2 py-1 rounded text-xs">
-                          +{post.tags.length - 3} more
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-gray-400 dark:text-slate-500 mt-auto">
-                      <div className="flex items-center">
-                        <Calendar className="w-3.5 h-3.5 mr-1" />
-                        {formatDate(post.date)}
-                      </div>
-                      <div className="flex items-center">
-                        <Clock className="w-3.5 h-3.5 mr-1" />
-                        {post.readTime}
-                      </div>
+                    <div className="mt-7 flex items-center justify-between border-t border-[var(--color-line)] pt-4">
+                      <span className="text-sm font-bold text-[var(--color-ink)]">Read the analysis</span>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--color-accent)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
                     </div>
                   </div>
                 </article>
               </Link>
-            ))}
+
+              <div aria-label="Research series" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                {seriesIndexes.map((series, index) => (
+                  <Link
+                    key={series.href}
+                    href={series.href}
+                    className="group flex min-h-[10rem] flex-col justify-between rounded-[1.25rem] border border-[var(--color-line)] bg-[var(--color-elevated)] p-5 transition-colors hover:border-[var(--color-line-strong)]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-4 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-[var(--color-faint)]">
+                        <span>{series.label}</span>
+                        <span>0{index + 1} / {series.count} parts</span>
+                      </div>
+                      <h3 className="mt-3 text-xl font-extrabold tracking-[-0.035em] text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-accent)]">
+                        {series.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-5 text-[var(--color-muted)]">{series.description}</p>
+                    </div>
+                    <span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[var(--color-ink)]">
+                      Open series index
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+        </section>
+      ) : null}
+
+      <section id="all-research" aria-labelledby="all-research-heading" className="scroll-mt-24 border-t border-[var(--color-line)] bg-[var(--color-surface)] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow">Research index</p>
+              <h2 id="all-research-heading" className="display-balance mt-4 text-4xl font-extrabold leading-none text-[var(--color-ink)] sm:text-5xl">
+                All articles
+              </h2>
+            </div>
+            <a
+              href="/feed.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 rounded-xl border border-[var(--color-line-strong)] px-4 py-2.5 text-xs font-bold text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)]"
+            >
+              <Rss className="h-3.5 w-3.5 text-[var(--color-accent)]" aria-hidden="true" />
+              Subscribe to RSS
+            </a>
+          </div>
+
+          <div className="mt-8 border-y border-[var(--color-line)] py-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="relative w-full lg:max-w-md">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-faint)]" aria-hidden="true" />
+                <label htmlFor="research-search" className="sr-only">Search research</label>
+                <input
+                  id="research-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search titles, topics, or tags"
+                  autoComplete="off"
+                  className="h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-canvas)] pl-10 pr-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus:border-[var(--color-line-strong)] focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
+                  aria-controls="research-results"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)]"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0 lg:justify-end" role="group" aria-label="Filter by topic">
+                {categories.map((category) => {
+                  const isSelected = selectedCategory === category
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      onClick={() => setSelectedCategory(category)}
+                      aria-pressed={isSelected}
+                      aria-controls="research-results"
+                      className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
+                        isSelected
+                          ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-canvas)]'
+                          : 'border-[var(--color-line)] bg-[var(--color-canvas)] text-[var(--color-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      {category}
+                      <span className={`ml-1.5 font-mono text-[0.68rem] ${isSelected ? 'opacity-65' : 'text-[var(--color-faint)]'}`}>
+                        {categoryCounts[category] ?? 0}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-5 mt-5 flex min-h-8 items-center justify-between gap-4">
+            <p className="text-sm text-[var(--color-muted)]" aria-live="polite" aria-atomic="true">
+              <span className="font-bold text-[var(--color-ink)]">{filteredPosts.length}</span>{' '}
+              {filteredPosts.length === 1 ? 'article' : 'articles'}
+              {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
+              {normalizedQuery ? ` matching “${query.trim()}”` : ''}
+            </p>
+            {hasActiveFilters ? (
+              <button type="button" onClick={clearFilters} className="shrink-0 text-xs font-bold text-[var(--color-accent)] hover:underline">
+                Clear filters
+              </button>
+            ) : null}
+          </div>
+
+          <div id="research-results">
+            {filteredPosts.length === 0 ? (
+              <div className="rounded-[1.25rem] border border-dashed border-[var(--color-line-strong)] bg-[var(--color-canvas)] px-6 py-14 text-center">
+                <p className="text-lg font-extrabold text-[var(--color-ink)]">No research matches those filters.</p>
+                <p className="mt-2 text-sm text-[var(--color-muted)]">Try a broader topic, tag, or title.</p>
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-5 rounded-xl bg-[var(--color-ink)] px-4 py-2.5 text-xs font-bold text-[var(--color-canvas)]"
+                >
+                  Reset the index
+                </button>
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {filteredPosts.map((post) => (
+                  <Link key={post.slug} href={`/blog/${post.slug}`} className="group h-full">
+                    <article className="flex h-full min-h-[18rem] flex-col rounded-[1.25rem] border border-[var(--color-line)] bg-[var(--color-canvas)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] sm:p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[0.68rem] uppercase tracking-[0.09em] text-[var(--color-faint)]">
+                        <span className="text-[var(--color-accent)]">{post.category}</span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="h-3 w-3" aria-hidden="true" />
+                          <time dateTime={post.date}>{formatDate(post.date)}</time>
+                        </span>
+                      </div>
+
+                      <h3 className="display-balance mt-5 text-xl font-extrabold leading-[1.15] text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-accent)] sm:text-2xl">
+                        {post.title}
+                      </h3>
+                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--color-muted)]">{post.excerpt}</p>
+
+                      <div className="mt-auto flex items-end justify-between gap-4 border-t border-[var(--color-line)] pt-5">
+                        <div className="flex min-w-0 flex-wrap gap-1.5">
+                          {post.tags.slice(0, 2).map((tag) => (
+                            <span key={tag} className="max-w-[11rem] truncate rounded-md bg-[var(--color-elevated)] px-2 py-1 font-mono text-[0.68rem] text-[var(--color-muted)]">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[var(--color-ink)]">
+                          <Clock className="h-3.5 w-3.5 text-[var(--color-faint)]" aria-hidden="true" />
+                          {post.readTime}
+                          <ArrowUpRight className="ml-1 h-3.5 w-3.5 text-[var(--color-accent)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </article>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </>
   )
 }

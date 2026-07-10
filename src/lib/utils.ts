@@ -4,7 +4,7 @@ export function formatDate(dateString: string): string {
   try {
     const date = new Date(dateString)
     return format(date, 'MMMM dd, yyyy')
-  } catch (error) {
+  } catch {
     return dateString
   }
 }
@@ -28,4 +28,4 @@ export function readingTime(text: string): string {
   const words = text.trim().split(/\s+/).length
   const minutes = Math.ceil(words / wordsPerMinute)
   return `${minutes} min read`
-} 
+}

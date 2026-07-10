@@ -1,6 +1,5 @@
-'use client'
 import React from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
@@ -9,9 +8,10 @@ import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter'
 import solidity from 'react-syntax-highlighter/dist/cjs/languages/prism/solidity'
 import rust from 'react-syntax-highlighter/dist/cjs/languages/prism/rust'
 import json from 'react-syntax-highlighter/dist/cjs/languages/prism/json'
-import { ghcolors, vscDarkPlus } from 'react-syntax-highlighter/dist/cjs/styles/prism'
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/cjs/styles/prism'
 import ZoomableImage from './ZoomableImage'
 import MetaMorphoQueueAnimation from './MetaMorphoQueueAnimation'
+import { uniqueHeadingId } from '@/lib/headings'
 
 // Register only the languages used in blog posts
 SyntaxHighlighter.registerLanguage('solidity', solidity)
@@ -39,22 +39,19 @@ interface ImageProps {
 }
 
 export default function MarkdownRenderer({ content, className = '' }: MarkdownRendererProps) {
-  const [isDarkMode, setIsDarkMode] = React.useState(false)
+  const headingIds = new Map<string, number>()
 
-  React.useEffect(() => {
-    const root = document.documentElement
-    const update = () => setIsDarkMode(root.classList.contains('dark'))
+  const getText = (value: React.ReactNode): string => {
+    if (typeof value === 'string' || typeof value === 'number') return String(value)
+    if (Array.isArray(value)) return value.map(getText).join('')
+    if (React.isValidElement<{ children?: React.ReactNode }>(value)) return getText(value.props.children)
+    return ''
+  }
 
-    update()
-
-    const observer = new MutationObserver(update)
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] })
-
-    return () => observer.disconnect()
-  }, [])
+  const getHeadingId = (children: React.ReactNode) => uniqueHeadingId(getText(children), headingIds)
 
   return (
-    <div className={`prose prose-lg max-w-none prose-invert ${className}`}>
+    <div className={`prose ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex, rehypeRaw]}
@@ -90,13 +87,15 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
               
               return (
                 <div className="relative">
-                  <div className="absolute top-2 right-2 text-xs text-gray-500 dark:text-slate-400 bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 px-2 py-1 rounded">
+                  <div className="absolute right-2 top-2 rounded border border-white/10 bg-black/40 px-2 py-1 font-mono text-[0.68rem] uppercase text-white/65 backdrop-blur-sm">
                     {language}
                   </div>
                   <SyntaxHighlighter
-                    style={isDarkMode ? vscDarkPlus : ghcolors}
+                    style={vscDarkPlus}
                     language={language}
                     PreTag="pre"
+                    tabIndex={0}
+                    aria-label={`${language} code example`}
                     customStyle={{
                       margin: 0,
                       borderRadius: '0.5rem',
@@ -126,13 +125,16 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
             }
             
             return (
-              <code 
-                className="bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-sm font-mono"
-                {...props}
-              >
+              <code {...props}>
                 {children}
               </code>
             )
+          },
+
+          // SyntaxHighlighter already emits the single semantic <pre>.
+          // Removing ReactMarkdown's wrapper avoids invalid nested pre elements.
+          pre({ children }: React.ComponentPropsWithoutRef<'pre'>) {
+            return <>{children}</>
           },
           
           // Custom image renderer with Next.js Image
@@ -152,36 +154,36 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
           
           // Custom heading renderer with anchor links
           h1({ children, ...props }: React.ComponentPropsWithoutRef<'h1'>) {
-            const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '')
+            const id = getHeadingId(children)
             return (
               <h1 id={id} className="scroll-mt-16 group" {...props}>
                 <a href={`#${id}`} className="no-underline">
                   {children}
-                  <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-primary-500">#</span>
+                  <span className="ml-2 text-[var(--color-accent)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">#</span>
                 </a>
               </h1>
             )
           },
           
           h2({ children, ...props }: React.ComponentPropsWithoutRef<'h2'>) {
-            const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '')
+            const id = getHeadingId(children)
             return (
               <h2 id={id} className="scroll-mt-16 group" {...props}>
                 <a href={`#${id}`} className="no-underline">
                   {children}
-                  <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-primary-500">#</span>
+                  <span className="ml-2 text-[var(--color-accent)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">#</span>
                 </a>
               </h2>
             )
           },
           
           h3({ children, ...props }: React.ComponentPropsWithoutRef<'h3'>) {
-            const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '')
+            const id = getHeadingId(children)
             return (
               <h3 id={id} className="scroll-mt-16 group" {...props}>
                 <a href={`#${id}`} className="no-underline">
                   {children}
-                  <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-primary-500">#</span>
+                  <span className="ml-2 text-[var(--color-accent)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">#</span>
                 </a>
               </h3>
             )
@@ -190,10 +192,7 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
           // Custom blockquote renderer
           blockquote({ children, ...props }: React.ComponentPropsWithoutRef<'blockquote'>) {
             return (
-              <blockquote 
-                className="border-l-4 border-primary-500 bg-primary-50 dark:bg-primary-900/20 px-4 py-2 my-4 italic"
-                {...props}
-              >
+              <blockquote {...props}>
                 {children}
               </blockquote>
             )
@@ -202,8 +201,8 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
           // Custom table renderer
           table({ children, ...props }: React.ComponentPropsWithoutRef<'table'>) {
             return (
-              <div className="overflow-x-auto my-6">
-                <table className="min-w-full border border-gray-200 dark:border-slate-700" {...props}>
+              <div className="my-6 overflow-x-auto" role="region" aria-label="Scrollable data table" tabIndex={0}>
+                <table {...props}>
                   {children}
                 </table>
               </div>
@@ -214,19 +213,14 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
           p({ children, ...props }: React.ComponentPropsWithoutRef<'p'>) {
             // Check if children contains an img element or a block-level custom component
             const childrenArray = React.Children.toArray(children)
-            const hasBlockElement = childrenArray.some((child: any) => {
-              if (typeof child === 'object' && child !== null) {
-                // Check if it's an img element or our ZoomableImage component
-                if (child.type === 'img' || (child.props && child.props.src !== undefined)) {
-                  return true
-                }
+            const hasBlockElement = childrenArray.some((child) => {
+              if (!React.isValidElement<{ src?: unknown }>(child)) return false
 
-                // Check if it's our custom animation component
-                if (child.type === MetaMorphoQueueAnimation) {
-                  return true
-                }
-              }
-              return false
+              return (
+                child.type === 'img' ||
+                child.props.src !== undefined ||
+                child.type === MetaMorphoQueueAnimation
+              )
             })
 
             // If paragraph contains a block element, render as div to avoid invalid HTML
@@ -252,7 +246,6 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 underline"
                   {...props}
                 >
                   {children}
@@ -264,44 +257,16 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
             return (
               <a
                 href={href}
-                className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 underline"
                 {...props}
               >
                 {children}
               </a>
             )
           },
-        } as any}
+        } as unknown as Components}
       >
         {content}
       </ReactMarkdown>
     </div>
   )
 }
-
-// Custom prose styles for better typography
-export const proseStyles = `
-  .prose h1 { @apply text-3xl md:text-4xl font-bold mb-6 mt-8 }
-  .prose h2 { @apply text-2xl md:text-3xl font-semibold mb-4 mt-6 }
-  .prose h3 { @apply text-xl md:text-2xl font-semibold mb-3 mt-5 }
-  .prose h4 { @apply text-lg md:text-xl font-semibold mb-2 mt-4 }
-  .prose p { @apply mb-4 leading-relaxed }
-  .prose ul { @apply mb-4 space-y-2 }
-  .prose ol { @apply mb-4 space-y-2 }
-  .prose li { @apply leading-relaxed }
-  .prose strong { @apply font-semibold }
-  .prose em { @apply italic }
-  .prose hr { @apply my-8 border-slate-700 }
-  
-  /* Code styles */
-  .prose pre { @apply my-6 }
-  .prose code { @apply text-sm }
-  
-  /* Math styles */
-  .prose .katex-display { @apply my-6 text-center }
-  .prose .katex { @apply text-base }
-  
-  /* Table styles */
-  .prose th { @apply bg-slate-800 font-semibold p-3 text-left }
-  .prose td { @apply p-3 border-t border-slate-700 }
-` 

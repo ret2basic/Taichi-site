@@ -1,6 +1,6 @@
 ---
 title: "Solv Protocol Hack Analysis (March 2026): Callback-Driven Double Minting in an ERC-3525 Wrapper"
-slug: "solv-protocol-hack-analysis-march-2026"
+slug: "solv-protocol-hack-analysis"
 excerpt: "A source-level analysis of Solv's BitcoinReserveOffering showing how callback-based deposit handling and post-transfer minting combine to issue shares twice for the same underlying SFT value."
 author: "ret2basic.eth"
 date: "2026-03-07"

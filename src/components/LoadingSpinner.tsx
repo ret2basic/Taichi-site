@@ -1,5 +1,6 @@
 import React from 'react'
 import { Shield } from 'lucide-react'
+import BrandMark from './BrandMark'
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg'
@@ -27,11 +28,11 @@ export default function LoadingSpinner({
   return (
     <div className={`flex flex-col items-center justify-center ${className}`}>
       <div className="relative">
-        <div className={`${sizeClasses[size]} border-4 border-gray-200 dark:border-slate-700 border-t-primary-500 rounded-full animate-spin`} />
-        <Shield className={`absolute inset-0 ${sizeClasses[size]} text-primary-400 opacity-50`} />
+        <div className={`${sizeClasses[size]} animate-spin rounded-full border-4 border-[var(--color-line)] border-t-[var(--color-accent)]`} />
+        <Shield className={`absolute inset-0 ${sizeClasses[size]} text-[var(--color-accent)] opacity-50`} />
       </div>
       {text && (
-        <p className={`mt-2 text-gray-500 dark:text-slate-400 ${textSizeClasses[size]}`}>
+        <p className={`mt-2 text-[var(--color-muted)] ${textSizeClasses[size]}`}>
           {text}
         </p>
       )}
@@ -42,11 +43,11 @@ export default function LoadingSpinner({
 // Full page loading component
 export function FullPageLoading({ text = 'Loading...' }: { text?: string }) {
   return (
-    <div className="fixed inset-0 bg-gray-50 dark:bg-[#090e19] flex items-center justify-center z-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-canvas)]">
       <div className="text-center">
         <div className="flex items-center justify-center mb-4">
-          <Shield className="h-12 w-12 text-primary-400 mr-3" />
-          <span className="text-2xl font-bold gradient-text">Taichi Audit</span>
+          <BrandMark className="mr-3 h-12 w-12 text-[var(--color-ink)]" />
+          <span className="text-2xl font-extrabold tracking-[-0.04em] text-[var(--color-ink)]">Taichi Audit</span>
         </div>
         <LoadingSpinner size="lg" text={text} />
       </div>
@@ -81,4 +82,4 @@ export function ButtonLoading({
       </span>
     </button>
   )
-} 
+}

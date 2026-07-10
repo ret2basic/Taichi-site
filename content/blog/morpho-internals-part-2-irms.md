@@ -264,7 +264,7 @@ A quick numeric feel with $u_{target}=0.9$:
 
 This asymmetry is intentional: small moves above target represent a much more urgent liquidity risk than similar-sized moves below target.
 
-![Error_function.png](/images/blog/Error_function.png)
+![Normalized utilization error function centered on the 90 percent target](/images/blog/Error_function.png)
 
 When $u \leq u_{target}$ the denominator is $u_{target}$; when $u > u_{target}$ the denominator is $1 - u_{target}$.
 
@@ -286,7 +286,7 @@ if (startRateAtTarget == 0) {
 
 The first interaction happens in `Morpho.createMarket()` (Morpho calls the IRM once to initialize it).
 
-![BorrowRate.png](/images/blog/BorrowRate.png)
+![AdaptiveCurveIRM borrow-rate calculation on the first market interaction](/images/blog/BorrowRate.png)
 
 So on first interaction, both `avgRateAtTarget` and `endRateAtTarget` are set to `INITIAL_RATE_AT_TARGET`, which is 4%/year converted to a **per-second** WAD rate. The curve still applies the current `err`, so the very first returned borrow rate already reflects utilization; the anchor just has not drifted yet.
 
@@ -321,11 +321,11 @@ When $u > 90\%$, `err > 0` so `rateAtTarget` increases; when $u < 90\%$, `err < 
 
 Visually we can see how $r_{90\%}$ (i.e., `rateAtTarget`) changes based on $u$ and elapsed time. Example when $u < 90\%$:
 
-![Small_utilization.png](/images/blog/Small_utilization.png)
+![Rate at target decreasing while utilization remains below 90 percent](/images/blog/Small_utilization.png)
 
 Example when $u > 90\%$:
 
-![Large_utilization.png](/images/blog/Large_utilization.png)
+![Rate at target increasing while utilization remains above 90 percent](/images/blog/Large_utilization.png)
 
 Then the code handles a special case when `linearAdaptation == 0`:
 

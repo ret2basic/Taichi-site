@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
-import { Share2, Check, Link2, Twitter } from 'lucide-react'
-import { TWITTER_URL } from '@/lib/constants'
+import { Check, Link2, Twitter } from 'lucide-react'
+import { SITE_URL } from '@/lib/site'
 
 interface ShareButtonProps {
   title: string
@@ -13,7 +13,7 @@ export default function ShareButton({ title, slug }: ShareButtonProps) {
 
   const url = typeof window !== 'undefined'
     ? `${window.location.origin}/blog/${slug}`
-    : `https://taichiaudit.com/blog/${slug}`
+    : `${SITE_URL}/blog/${slug}`
 
   const handleShare = async () => {
     // Try Web Share API first (mobile-friendly)
@@ -40,19 +40,21 @@ export default function ShareButton({ title, slug }: ShareButtonProps) {
   const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&via=taichiaudit`
 
   return (
-    <div className="flex items-center space-x-3">
+    <div className="flex flex-wrap items-center gap-2">
       <a
         href={tweetUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center px-4 py-2 bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors"
+        className="inline-flex items-center rounded-lg border border-[var(--color-line)] bg-[var(--color-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--color-ink)] transition-colors hover:border-[var(--color-line-strong)]"
       >
         <Twitter className="w-4 h-4 mr-2" />
-        Tweet
+        Share on X
       </a>
       <button
+        type="button"
         onClick={handleShare}
-        className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+        className="inline-flex items-center rounded-lg bg-[var(--color-ink)] px-3.5 py-2 text-xs font-bold text-[var(--color-canvas)] transition-transform hover:-translate-y-0.5"
+        aria-live="polite"
       >
         {copied ? (
           <>

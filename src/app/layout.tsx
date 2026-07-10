@@ -1,14 +1,15 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import React from 'react'
-import { Inter, Fira_Code } from 'next/font/google'
+import { Manrope, Fira_Code } from 'next/font/google'
 import './globals.css'
 import { DarkModeProvider } from '../lib/DarkModeContext'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-manrope',
 })
 
 const firaCode = Fira_Code({
@@ -18,22 +19,19 @@ const firaCode = Fira_Code({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://taichiaudit.com'),
-  title: 'Taichi Audit Group - DeFi Security Experts',
-  description: 'Security audit group specializing in smart contracts, ZK integrations, exchanges, wallets, and Web2-Web3 systems. Incubated from the DeFiHackLabs community.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Smart Contract Security Audits & Research — Taichi Audit Group',
+    template: '%s — Taichi Audit Group',
+  },
+  description: SITE_DESCRIPTION,
   keywords: ['DeFi', 'audit', 'security', 'smart contracts', 'Solidity', 'Move', 'Solana', 'CosmWasm', 'Cairo', 'ZK', 'exchange security', 'wallet security', 'web3'],
   authors: [{ name: 'Taichi Audit Group' }],
   creator: 'Taichi Audit Group',
   publisher: 'Taichi Audit Group',
   icons: {
-    icon: [
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
-    ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
   },
   formatDetection: {
     email: false,
@@ -41,13 +39,13 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: 'Taichi Audit Group - DeFi Security Experts',
-    description: 'Security audit group specializing in smart contracts, ZK integrations, exchanges, wallets, and Web2-Web3 systems.',
+    title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
+    description: 'Competition-tested audits and source-level research for systems that move value.',
     url: 'https://taichiaudit.com',
     siteName: 'Taichi Audit Group',
     images: [
       {
-        url: '/taichi_logo.jpg',
+        url: '/opengraph-image',
         width: 1200,
         height: 630,
         alt: 'Taichi Audit Group Logo',
@@ -58,11 +56,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Taichi Audit Group - DeFi Security Experts',
-    description: 'Security audit group specializing in smart contracts, ZK integrations, exchanges, wallets, and Web2-Web3 systems.',
-    images: ['/taichi_logo.jpg'],
-    site: '@TaichiAudit', // Add your Twitter handle here
-    creator: '@TaichiAudit', // Add your Twitter handle here
+    title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
+    description: 'Competition-tested audits and source-level research for systems that move value.',
+    images: ['/opengraph-image'],
+    site: '@TaichiAudit',
+    creator: '@TaichiAudit',
   },
   robots: {
     index: true,
@@ -82,6 +80,15 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f3f1eb' },
+    { media: '(prefers-color-scheme: dark)', color: '#11120f' },
+  ],
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -90,6 +97,18 @@ export default function RootLayout({
   const umamiUrl = process.env.NEXT_PUBLIC_UMAMI_URL
   const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID
   const umamiScriptSrc = umamiUrl ? `${umamiUrl.replace(/\/$/, '')}/script.js` : undefined
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon.svg`,
+    email: 'contact@taichiaudit.com',
+    sameAs: [
+      'https://github.com/TaiChiAuditGroup',
+      'https://x.com/taichiaudit',
+    ],
+  }
 
   // Inline script to prevent dark mode FOUC — runs before any paint
   const themeScript = `
@@ -105,7 +124,7 @@ export default function RootLayout({
   `
 
   return (
-    <html lang="en" className={`scroll-smooth ${inter.variable} ${firaCode.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`scroll-smooth ${manrope.variable} ${firaCode.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {umamiWebsiteId && umamiScriptSrc ? (
@@ -118,6 +137,11 @@ export default function RootLayout({
         ) : null}
       </head>
       <body className="font-sans antialiased">
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }}
+        />
         <DarkModeProvider>
           {children}
         </DarkModeProvider>

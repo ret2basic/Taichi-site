@@ -15,7 +15,9 @@ export default function DarkModeToggle() {
   if (!mounted) {
     return (
       <button
-        className="relative inline-flex items-center justify-center p-2 rounded-full text-gray-500 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 transition-all duration-200 hover:bg-gray-100 dark:hover:bg-slate-800"
+        type="button"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)]"
+        aria-label="Toggle color theme"
       >
         <div className="w-5 h-5">
           <Sun className="w-5 h-5 opacity-50" />
@@ -26,8 +28,9 @@ export default function DarkModeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleDarkMode}
-      className="relative inline-flex items-center justify-center p-2 rounded-full text-gray-500 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 transition-all duration-200 hover:bg-gray-100 dark:hover:bg-slate-800"
+      className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)]"
       aria-label={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
     >
       <div className="relative w-5 h-5">
@@ -51,4 +54,4 @@ export default function DarkModeToggle() {
       </div>
     </button>
   )
-} 
+}

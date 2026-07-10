@@ -1,109 +1,121 @@
-import React from 'react'
-import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react'
-import { STATS, AUDIT_REQUEST_URL, PORTFOLIO_URL, FEATURED_WINS } from '@/lib/constants'
+import { ArrowRight, ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
+import BrandMark from './BrandMark'
+import { AUDIT_REQUEST_URL, PORTFOLIO_URL, STATS } from '@/lib/constants'
+
+const reviewNodes = [
+  { label: 'Accounting', position: 'left-2 top-[23%] sm:left-4' },
+  { label: 'Access', position: 'right-2 top-[23%] sm:right-4' },
+  { label: 'Integrations', position: 'bottom-[18%] left-0 sm:left-4' },
+  { label: 'Economics', position: 'bottom-[18%] right-0 sm:right-4' },
+]
 
 export default function HeroSection() {
-  const operatingSignals = [
-    'Guaranteed review by 2+ researchers',
-    'Exploit-pattern checks from real DeFi incidents',
-    'Web3 and Web2-Web3 system coverage',
-  ]
-
   return (
-    <section id="home" className="relative overflow-hidden bg-gray-50 dark:bg-[#090e19]">
-      <div className="absolute inset-0 grid-bg" />
+    <section id="home" className="hero-glow relative overflow-hidden border-b border-[var(--color-line)]">
+      <div className="site-grid absolute inset-0 opacity-55 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
-        <div className="grid lg:grid-cols-[1.08fr,0.92fr] gap-12 lg:gap-16 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-300 rounded-lg">
-              <ShieldCheck className="w-4 h-4 text-primary-600 dark:text-primary-400" />
-              Incubated from a DeFiHackLabs community
-            </div>
+      <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pt-40 lg:px-8 lg:pb-20">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+          <div className="animate-fade-up">
+            <div className="eyebrow">Independent security research &amp; audits</div>
 
-            <h1 className="mt-7 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.05] text-gray-950 dark:text-white">
-              Competition-tested audits for DeFi teams shipping critical code.
+            <h1 className="display-balance mt-7 max-w-4xl text-[clamp(3.35rem,8vw,7.2rem)] font-extrabold leading-[0.92] text-[var(--color-ink)]">
+              Security for code that <span className="text-[var(--color-accent)]">moves value.</span>
             </h1>
 
-            <p className="mt-6 text-lg md:text-xl text-gray-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-              We review smart contracts, ZK integrations, exchanges, wallets, and Web2-Web3 systems
-              with contest-proven researchers, past-exploit playbooks, and source-level analysis.
+            <p className="copy-balance mt-7 max-w-2xl text-base leading-7 text-[var(--color-muted)] sm:text-lg sm:leading-8">
+              Taichi is a competition-tested research group auditing smart contracts, ZK systems,
+              exchanges, wallets, and the integration boundaries where critical bugs tend to hide.
             </p>
 
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a
                 href={AUDIT_REQUEST_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary-600 text-white font-semibold hover:bg-primary-500 transition-colors"
+                className="group inline-flex items-center justify-center gap-3 rounded-xl bg-[var(--color-accent)] px-6 py-3.5 text-sm font-extrabold text-[var(--color-accent-ink)] transition-all hover:-translate-y-0.5 hover:brightness-105"
               >
-                Request Audit
-                <ArrowRight className="w-4 h-4" />
+                Scope an audit
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
               <a
                 href={PORTFOLIO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-gray-300 bg-white text-gray-800 font-semibold hover:border-gray-400 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:hover:border-slate-500 transition-colors"
+                className="group inline-flex items-center justify-center gap-3 rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-6 py-3.5 text-sm font-extrabold text-[var(--color-ink)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-ink)]"
               >
-                View Portfolio
+                Inspect the track record
+                <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {operatingSignals.map((signal) => (
-                <div key={signal} className="flex items-start gap-2 text-sm text-gray-600 dark:text-slate-400">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400" />
-                  <span>{signal}</span>
-                </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[0.66rem] uppercase tracking-[0.08em] text-[var(--color-faint)]">
+              {['2+ researchers per review', 'Fix review included', '24–48h response'].map((signal) => (
+                <span key={signal} className="inline-flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5 text-[var(--color-accent)]" />
+                  {signal}
+                </span>
               ))}
             </div>
           </div>
 
-          <div className="border border-gray-200 bg-white dark:border-slate-800 dark:bg-slate-900/70 rounded-lg overflow-hidden">
-            <div className="border-b border-gray-200 dark:border-slate-800 px-5 py-4">
-              <p className="text-xs font-semibold uppercase text-gray-400 dark:text-slate-500">Public proof</p>
-              <h2 className="mt-1 text-lg font-bold text-gray-950 dark:text-white">Contest record and audit signal</h2>
+          <div className="panel-shadow ink-card relative min-h-[29rem] overflow-hidden rounded-[2rem] border border-white/10 p-5 sm:min-h-[36rem] sm:p-7 lg:animate-float-slow">
+            <div className="micro-grid absolute inset-0 text-white opacity-[0.16]" />
+            <div className="scan-line animate-scan" />
+
+            <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-white/60">
+              <span>Review surface / 01</span>
+              <span className="inline-flex items-center gap-2 text-[#b9ee91]">
+                <span className="status-dot" />
+                System online
+              </span>
             </div>
 
-            <div className="grid grid-cols-2">
-              {[
-                { value: STATS.competitions, label: 'Audit contests' },
-                { value: STATS.firstPlaceWins, label: 'First-place wins' },
-                { value: STATS.contestTop3, label: 'Top 3 finishes' },
-                { value: STATS.hmFindings, label: 'H/M findings' },
-              ].map((stat) => (
-                <div key={stat.label} className="border-b border-r border-gray-200 dark:border-slate-800 p-5 even:border-r-0">
-                  <div className="text-3xl font-bold text-gray-950 dark:text-white">{stat.value}</div>
-                  <div className="mt-1 text-sm text-gray-500 dark:text-slate-400">{stat.label}</div>
+            <div className="relative z-10 mt-5 h-[18rem] sm:h-[24rem]">
+              <div className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 sm:h-72 sm:w-72" />
+              <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/15 sm:h-52 sm:w-52" />
+              <div className="accent-ring absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border bg-white/[0.03] shadow-[0_0_80px_rgba(237,84,38,.22)] sm:h-32 sm:w-32">
+                <BrandMark className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 text-white sm:h-20 sm:w-20" />
+              </div>
+
+              <div className="absolute left-1/2 top-1/2 h-px w-[82%] -translate-x-1/2 bg-white/10" />
+              <div className="absolute left-1/2 top-1/2 h-[78%] w-px -translate-y-1/2 bg-white/10" />
+
+              {reviewNodes.map((node, index) => (
+                <div key={node.label} className={`absolute ${node.position}`}>
+                  <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/25 px-3 py-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/70 backdrop-blur-sm">
+                    <span className="text-[var(--color-accent)]">0{index + 1}</span>
+                    {node.label}
+                  </div>
                 </div>
               ))}
+
+              <div className="absolute left-1/2 top-5 -translate-x-1/2 text-center">
+                <ShieldCheck className="mx-auto h-4 w-4 text-[var(--color-accent)]" />
+                <p className="mt-2 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-white/55">Invariant map</p>
+              </div>
             </div>
 
-            <div className="px-5 py-4">
-              <p className="text-xs font-semibold uppercase text-gray-400 dark:text-slate-500 mb-3">Highlighted finishes</p>
-              <div className="grid gap-3">
-                {FEATURED_WINS.map((win) => (
-                  <div key={win.name} className="flex items-center justify-between gap-4 text-sm">
-                    <span className="font-medium text-gray-800 dark:text-slate-200">{win.name}</span>
-                    <span className="text-gray-400 dark:text-slate-500">{win.type}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="relative z-10 grid grid-cols-3 border-t border-white/10 pt-5">
+              {[
+                { value: STATS.competitions, label: 'Competitive audits' },
+                { value: STATS.firstPlaceWins, label: 'First places' },
+                { value: STATS.hmFindings, label: 'H/M findings' },
+              ].map((stat, index) => (
+                <div key={stat.label} className={index === 0 ? '' : 'border-l border-white/10 pl-4 sm:pl-6'}>
+                  <p className="text-2xl font-extrabold tracking-[-0.04em] text-white sm:text-3xl">{stat.value}</p>
+                  <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-white/55">{stat.label}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        <div className="mt-16 border-t border-gray-200 dark:border-slate-800 pt-6">
-          <div className="grid gap-3 md:grid-cols-3">
-            {[
-              'Contest performance is used as evidence, not decoration.',
-              'Past hack analysis feeds review checklists.',
-              'Long-form research shows how we reason about code.',
-            ].map((item) => (
-              <p key={item} className="text-sm text-gray-500 dark:text-slate-400">
-                {item}
-              </p>
+        <div className="mt-16 grid gap-4 border-t border-[var(--color-line)] pt-6 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-10 lg:mt-20">
+          <p className="font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-faint)]">Selected first-place results</p>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6">
+            {['ZKsync Era', 'Maia DAO', 'Arbitrum BoLD', 'Arcade.xyz', 'Coinbase', 'OneWorld'].map((name) => (
+              <span key={name} className="text-sm font-bold tracking-[-0.02em] text-[var(--color-muted)]">{name}</span>
             ))}
           </div>
         </div>

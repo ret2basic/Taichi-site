@@ -20,16 +20,17 @@ export const DEFIHACKLABS_URL = 'https://defihacklabs.io/'
 
 // ─── Key stats ────────────────────────────────────────────────────
 export const STATS = {
-  competitions: '60+',
-  contestTop3: '11',
-  contestTop3Label: '11 times',
-  firstPlaceWins: '6',
-  totalFindings: '600+',
-  hmFindings: '600+',
-  highFindings: '60+',
-  mediumFindings: '75+',
+  competitions: '70+',
+  contestTop3: '24',
+  contestTop3Label: '24',
+  firstPlaceWins: '14',
+  totalFindings: '170+',
+  hmFindings: '170+',
+  highFindings: '70+',
+  mediumFindings: '100+',
   auditorsPerProject: '≥2',
   remedyCTF2025: '#7',
+  verifiedAt: 'Jul 2026',
 } as const
 
 // ─── Featured contest wins ───────────────────────────────────────
@@ -45,7 +46,7 @@ export const FEATURED_WINS = [
 // ─── Achievements (used in StatsSection) ─────────────────────────
 export const ACHIEVEMENTS = [
   {
-    platform: 'Audit contests',
+    platform: 'Competitive audits',
     description: `${STATS.contestTop3Label} Top 3 wins including ${STATS.firstPlaceWins} first places. Recent wins: OneWorld #1, Coinbase SpendPermission #1, Arbitrum BoLD #1.`,
   },
   {
@@ -60,6 +61,6 @@ export const ACHIEVEMENTS = [
   {
     platform: 'Our philosophy',
     description:
-      'We believe that the best way to demonstrate security expertise is to participate in audit contests and CTFs. No public record, no skills.',
+      'We make contest placements, CTF results, reports, and research public so clients can inspect the evidence behind our work.',
   },
 ] as const
