@@ -30,8 +30,12 @@ export const metadata: Metadata = {
   creator: 'Taichi Audit Group',
   publisher: 'Taichi Audit Group',
   icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
+    icon: [
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   formatDetection: {
     email: false,
@@ -45,7 +49,7 @@ export const metadata: Metadata = {
     siteName: 'Taichi Audit Group',
     images: [
       {
-        url: '/opengraph-image',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'Taichi Audit Group Logo',
@@ -58,7 +62,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
     description: 'Competition-tested audits and source-level research for systems that move value.',
-    images: ['/opengraph-image'],
+    images: ['/og-image.jpg'],
     site: '@TaichiAudit',
     creator: '@TaichiAudit',
   },
@@ -102,7 +106,7 @@ export default function RootLayout({
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon.svg`,
+    logo: `${SITE_URL}/taichi_logo.jpg`,
     email: 'contact@taichiaudit.com',
     sameAs: [
       'https://github.com/TaiChiAuditGroup',

@@ -65,7 +65,7 @@ export default function Navigation() {
       >
         <div className="flex h-[4.15rem] items-center justify-between px-4 sm:px-5">
           <Link href="/" className="group flex items-center gap-3 rounded-lg" aria-label="Taichi Audit Group, home">
-            <BrandMark className="h-9 w-9 text-[var(--color-ink)] transition-transform duration-300 group-hover:rotate-6" />
+            <BrandMark className="h-9 w-9" />
             <span className="leading-none">
               <span className="block text-[0.95rem] font-extrabold tracking-[-0.035em] text-[var(--color-ink)]">TAICHI AUDIT</span>
               <span className="mt-1 block font-mono text-[0.65rem] font-medium uppercase tracking-[0.18em] text-[var(--color-faint)] max-[370px]:hidden">Security research group</span>

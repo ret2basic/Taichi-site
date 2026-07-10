@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   }
 
   const url = `/blog/${post.slug}`
-  const imageUrl = post.image || '/opengraph-image'
+  const imageUrl = post.image || '/og-image.jpg'
 
   return {
     title: post.title,
@@ -72,7 +72,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     description: post.excerpt,
     datePublished: post.date,
     mainEntityOfPage: articleUrl,
-    image: `${SITE_URL}${post.image || '/opengraph-image'}`,
+    image: `${SITE_URL}${post.image || '/og-image.jpg'}`,
     author: { '@type': 'Person', name: post.author },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     articleSection: post.category,
