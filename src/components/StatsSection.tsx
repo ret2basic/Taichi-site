@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Braces, CircuitBoard, Layers3, Network, ShieldCheck } from 'lucide-react'
-import { AUDIT_REQUEST_URL } from '@/lib/constants'
+import { ArrowRight, Braces, CircuitBoard, Layers3, Network, ShieldCheck } from 'lucide-react'
 
 const auditScopes = [
   {
@@ -106,9 +105,9 @@ export default function StatsSection() {
                 a proof assumption that is not enforced on-chain, or an API boundary that changes who can sign.
                 That is where our reviews begin.
               </p>
-              <a href={AUDIT_REQUEST_URL} target="_blank" rel="noopener noreferrer" className="text-link mt-7 inline-flex">
-                Discuss your attack surface <ArrowUpRight className="h-4 w-4" />
-              </a>
+              <Link href="/services" className="text-link mt-7 inline-flex">
+                Explore audit services <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
 

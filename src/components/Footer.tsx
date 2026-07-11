@@ -7,7 +7,6 @@ import {
   DEFIHACKLABS_URL,
   EMAIL,
   GITHUB_URL,
-  LLM4SEC_URL,
   PORTFOLIO_URL,
   TELEGRAM_URL,
   TWITTER_URL,
@@ -18,10 +17,10 @@ const columns = [
   {
     title: 'Navigate',
     links: [
-      { name: 'Expertise', href: '/#capabilities' },
+      { name: 'Services', href: '/services' },
+      { name: 'Selected work', href: '/work' },
       { name: 'Research', href: '/blog' },
       { name: 'About', href: '/about' },
-      { name: 'Contact', href: '/#contact' },
     ],
   },
   {
@@ -37,7 +36,6 @@ const columns = [
     title: 'Ecosystem',
     links: [
       { name: 'DeFiHackLabs', href: DEFIHACKLABS_URL },
-      { name: 'LLM4Sec', href: LLM4SEC_URL },
       { name: 'OnlyPwner', href: 'https://onlypwner.xyz/' },
       { name: 'Secureum', href: 'https://x.com/TheSecureum' },
     ],

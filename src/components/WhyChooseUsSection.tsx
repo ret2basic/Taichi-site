@@ -58,7 +58,7 @@ export default function WhyChooseUsSection() {
                 <div
                   key={stat.label}
                   className={`bg-[var(--color-canvas)] p-5 sm:p-6 ${
-                    index % 2 === 0 ? 'border-r' : ''
+                    index % 2 === 0 ? 'border-r sm:border-r-0' : ''
                   } ${index < 2 ? 'border-b sm:border-b-0' : ''} ${index > 0 ? 'sm:border-l' : ''}`}
                 >
                   <p className="text-3xl font-extrabold tracking-[-0.05em] text-[var(--color-ink)] sm:text-4xl">{stat.value}</p>

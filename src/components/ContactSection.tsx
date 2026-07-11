@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Github, Mail, MessageCircle, Twitter } from 'lucide-react'
 import BrandMark from './BrandMark'
-import { AUDIT_REQUEST_URL, EMAIL, GITHUB_URL, TELEGRAM_URL, TWITTER_URL } from '@/lib/constants'
+import { AUDIT_REQUEST_PATH, EMAIL, GITHUB_URL, TELEGRAM_URL, TWITTER_URL } from '@/lib/constants'
 
 const channels = [
   { icon: Mail, label: 'Email', value: EMAIL, href: `mailto:${EMAIL}` },
@@ -29,15 +30,14 @@ export default function ContactSection() {
               Share the repository scope, target chain, key integrations, and launch window.
               We typically reply with availability and next steps within 24–48 hours.
             </p>
-            <a
-              href={AUDIT_REQUEST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={AUDIT_REQUEST_PATH}
+              data-umami-event="contact-request-audit"
               className="group mt-9 inline-flex items-center gap-3 rounded-xl bg-[var(--color-accent)] px-6 py-3.5 text-sm font-extrabold text-[var(--color-accent-ink)] transition-transform hover:-translate-y-0.5"
             >
-              Open audit request
+              Review the intake process
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
+            </Link>
           </div>
 
           <div className="flex flex-col justify-between p-7 sm:p-10 lg:p-12">

@@ -6,14 +6,13 @@ import { usePathname } from 'next/navigation'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import BrandMark from './BrandMark'
 import DarkModeToggle from './DarkModeToggle'
-import { AUDIT_REQUEST_URL, PORTFOLIO_URL } from '@/lib/constants'
+import { AUDIT_REQUEST_PATH } from '@/lib/constants'
 
 const menuItems = [
-  { name: 'Expertise', href: '/#capabilities' },
+  { name: 'Services', href: '/services' },
+  { name: 'Work', href: '/work' },
   { name: 'Research', href: '/blog' },
   { name: 'About', href: '/about' },
-  { name: 'Contact', href: '/#contact' },
-  { name: 'Portfolio', href: PORTFOLIO_URL, external: true },
 ]
 
 export default function Navigation() {
@@ -30,6 +29,16 @@ export default function Navigation() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeMenuAtDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setIsMenuOpen(false)
+    }
+
+    desktop.addEventListener('change', closeMenuAtDesktop)
+    return () => desktop.removeEventListener('change', closeMenuAtDesktop)
   }, [])
 
   useEffect(() => {
@@ -80,11 +89,7 @@ export default function Navigation() {
                   : 'text-[var(--color-muted)] hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)]'
               }`
 
-              return item.external ? (
-                <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer" className={classes}>
-                  <span className="inline-flex items-center gap-1">{item.name}<ArrowUpRight className="h-3 w-3" /></span>
-                </a>
-              ) : (
+              return (
                 <Link key={item.name} href={item.href} className={classes} aria-current={isActive(item.href) ? 'page' : undefined}>
                   {item.name}
                 </Link>
@@ -94,15 +99,15 @@ export default function Navigation() {
 
           <div className="flex items-center gap-1.5">
             <DarkModeToggle />
-            <a
-              href={AUDIT_REQUEST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={AUDIT_REQUEST_PATH}
+              data-umami-event="nav-request-audit"
+              aria-current={pathname === AUDIT_REQUEST_PATH ? 'page' : undefined}
               className="hidden items-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-2.5 text-[0.76rem] font-bold text-[var(--color-canvas)] transition-transform hover:-translate-y-0.5 sm:inline-flex"
             >
               Request an audit
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            </Link>
             <button
               type="button"
               onClick={() => setIsMenuOpen((open) => !open)}
@@ -127,26 +132,27 @@ export default function Navigation() {
           <div className="border-t border-[var(--color-line)] px-3 pb-3 pt-2">
             {menuItems.map((item, index) => {
               const classes = "flex items-center justify-between rounded-xl px-3 py-3.5 text-base font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-elevated)]"
-              return item.external ? (
-                <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer" className={classes}>
-                  <span><span className="mr-3 font-mono text-[0.6rem] text-[var(--color-faint)]">0{index + 1}</span>{item.name}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--color-faint)]" />
-                </a>
-              ) : (
-                <Link key={item.name} href={item.href} onClick={() => setIsMenuOpen(false)} className={classes}>
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={classes}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
                   <span><span className="mr-3 font-mono text-[0.6rem] text-[var(--color-faint)]">0{index + 1}</span>{item.name}</span>
                 </Link>
               )
             })}
-            <a
-              href={AUDIT_REQUEST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={AUDIT_REQUEST_PATH}
+              data-umami-event="mobile-nav-request-audit"
+              aria-current={pathname === AUDIT_REQUEST_PATH ? 'page' : undefined}
               className="mt-2 flex items-center justify-between rounded-xl bg-[var(--color-ink)] px-4 py-3.5 text-sm font-bold text-[var(--color-canvas)] sm:hidden"
             >
               Request an audit
               <ArrowUpRight className="h-4 w-4" />
-            </a>
+            </Link>
           </div>
         </div>
       </nav>

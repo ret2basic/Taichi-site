@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, Brain, Braces, Eye, FileCheck2, Fingerprint, GitBranch, Users } from 'lucide-react'
-import { AUDIT_REQUEST_URL, DEFIHACKLABS_URL, LLM4SEC_URL } from '@/lib/constants'
+import { AUDIT_REQUEST_PATH, DEFIHACKLABS_URL, WRITEUPS_URL } from '@/lib/constants'
 
 const principles = [
   {
@@ -108,9 +108,9 @@ export default function AboutSection() {
                 We focus on state transitions, accounting invariants, proof verification,
                 and the off-chain assumptions that generic checklists often flatten.
               </p>
-              <a href={AUDIT_REQUEST_URL} target="_blank" rel="noopener noreferrer" className="text-link mt-7 inline-flex">
-                Share a scope <ArrowUpRight className="h-4 w-4" />
-              </a>
+              <Link href={AUDIT_REQUEST_PATH} className="text-link mt-7 inline-flex">
+                Share a scope <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="overflow-hidden rounded-[1.5rem] border border-[var(--color-line)]">
@@ -138,10 +138,10 @@ export default function AboutSection() {
               <p className="mt-3 text-sm leading-6 text-white/50">Real exploit reproductions inform the questions we ask during review.</p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-white">Explore <ArrowUpRight className="h-4 w-4" /></span>
             </a>
-            <a href={LLM4SEC_URL} target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-white/10 bg-white/[0.03] p-7 transition-colors hover:bg-white/[0.06]">
+            <a href={WRITEUPS_URL} target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-white/10 bg-white/[0.03] p-7 transition-colors hover:bg-white/[0.06]">
               <Brain className="h-5 w-5 text-[var(--color-accent)]" />
-              <h3 className="mt-12 text-xl font-extrabold tracking-[-0.035em] text-white">LLM4Sec tooling</h3>
-              <p className="mt-3 text-sm leading-6 text-white/50">Open tooling experiments help widen coverage without outsourcing judgment.</p>
+              <h3 className="mt-12 text-xl font-extrabold tracking-[-0.035em] text-white">CTF writeups</h3>
+              <p className="mt-3 text-sm leading-6 text-white/50">Exploit construction and challenge writeups keep adversarial execution in the review loop.</p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-white">Explore <ArrowUpRight className="h-4 w-4" /></span>
             </a>
             <Link href="/blog" className="group rounded-2xl border border-white/10 bg-white/[0.03] p-7 transition-colors hover:bg-white/[0.06]">

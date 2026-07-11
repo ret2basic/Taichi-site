@@ -30,6 +30,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${SITE_URL}/services`,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/work`,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/request-audit`,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
       url: `${SITE_URL}/morpho`,
       lastModified: posts.find((post) => post.slug.startsWith('morpho-internals'))
         ? new Date(posts.find((post) => post.slug.startsWith('morpho-internals'))!.date)

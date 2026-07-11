@@ -1,6 +1,7 @@
-import { ArrowRight, ArrowUpRight, Check, ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Check, ShieldCheck } from 'lucide-react'
 import BrandMark from './BrandMark'
-import { AUDIT_REQUEST_URL, PORTFOLIO_URL, STATS } from '@/lib/constants'
+import { AUDIT_REQUEST_PATH, STATS } from '@/lib/constants'
 
 const reviewNodes = [
   { label: 'Accounting', position: 'left-2 top-[23%] sm:left-4' },
@@ -29,24 +30,22 @@ export default function HeroSection() {
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <a
-                href={AUDIT_REQUEST_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={AUDIT_REQUEST_PATH}
+                data-umami-event="hero-request-audit"
                 className="group inline-flex items-center justify-center gap-3 rounded-xl bg-[var(--color-accent)] px-6 py-3.5 text-sm font-extrabold text-[var(--color-accent-ink)] transition-all hover:-translate-y-0.5 hover:brightness-105"
               >
                 Scope an audit
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </a>
-              <a
-                href={PORTFOLIO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              </Link>
+              <Link
+                href="/work"
+                data-umami-event="hero-view-work"
                 className="group inline-flex items-center justify-center gap-3 rounded-xl border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-6 py-3.5 text-sm font-extrabold text-[var(--color-ink)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-ink)]"
               >
                 Inspect the track record
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[0.66rem] uppercase tracking-[0.08em] text-[var(--color-faint)]">

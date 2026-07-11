@@ -6,8 +6,8 @@
  */
 
 // ─── External links ───────────────────────────────────────────────
-export const AUDIT_REQUEST_URL =
-  'https://docs.google.com/forms/d/14s22jxDEjYRs1syrSLUQa62FpB4qVLAgbRl6FaXtbBI/viewform?pli=1&ts=670e18d0&pli=1&edit_requested=true'
+/** Keep primary site CTAs on-domain so prospective clients can review the intake process first. */
+export const AUDIT_REQUEST_PATH = '/request-audit'
 
 export const PORTFOLIO_URL = 'https://github.com/TaiChiAuditGroup/Portfolio'
 export const WRITEUPS_URL = 'https://ret2basic.gitbook.io/ctfwriteup'
@@ -15,7 +15,6 @@ export const GITHUB_URL = 'https://github.com/TaiChiAuditGroup'
 export const TWITTER_URL = 'https://x.com/taichiaudit'
 export const TELEGRAM_URL = 'https://t.me/+egUmC7vd9TI4MGM9'
 export const EMAIL = 'contact@taichiaudit.com'
-export const LLM4SEC_URL = 'https://llm4sec.net/'
 export const DEFIHACKLABS_URL = 'https://defihacklabs.io/'
 
 // ─── Key stats ────────────────────────────────────────────────────

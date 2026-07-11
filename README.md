@@ -5,6 +5,7 @@ Public website and security research archive for Taichi Audit Group.
 ## What is included
 
 - Editorial homepage for audit positioning, technical coverage, review process, public proof, and intake
+- Dedicated service, selected-work, and audit-intake pages that keep the commercial journey on-domain
 - Searchable research index with category filters and shareable query parameters
 - Markdown research articles with math, syntax highlighting, stable heading anchors, table of contents, reading progress, image lightboxes, and series navigation
 - Dedicated Morpho Internals and Solana Security series indexes
