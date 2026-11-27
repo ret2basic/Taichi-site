@@ -8,7 +8,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/site'
 
 const title = 'Research'
 const description =
-  'Source-level security research on protocol internals, exploit root causes, Solana account behavior, cryptography, and DeFi math.'
+  'Source-level security research on protocol internals, incident accounting, Solana account behavior, cryptography, and DeFi math.'
 
 export const metadata: Metadata = {
   title,
@@ -43,6 +43,7 @@ export default async function BlogPage() {
     excerpt: post.excerpt,
     author: post.author,
     date: post.date,
+    updated: post.updated,
     readTime: post.readTime,
     category: post.category,
     tags: post.tags,
@@ -61,6 +62,7 @@ export default async function BlogPage() {
       headline: post.title,
       description: post.excerpt,
       datePublished: post.date,
+      dateModified: post.updated ?? post.date,
       url: `${SITE_URL}/blog/${post.slug}`,
       author: { '@type': 'Person', name: post.author },
     })),
@@ -85,7 +87,7 @@ export default async function BlogPage() {
 
               <div className="border-t border-[var(--color-line)] pt-5 lg:border-l lg:border-t-0 lg:pb-1 lg:pl-7 lg:pt-0">
                 <p className="copy-balance text-base leading-7 text-[var(--color-muted)]">
-                  Protocol internals, exploit reconstruction, cryptography, and the edge cases we carry into every audit.
+                  Follow the money through DeFi protocols, the state through Solana programs, and the checks that make a cryptographic key usable.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-[var(--color-faint)]">

@@ -1,70 +1,41 @@
 ---
-title: "Why Anchor Accounts Go Stale After CPI (and When to Reload)"
+title: "Why Anchor accounts go stale after CPI, and when to reload"
 slug: "solana-security-series-3"
-excerpt: "In Anchor, `Account<T>` is a cached snapshot of account data. After CPI, the runtime account changes but your cached view does not—unless you `reload()`."
+excerpt: "A token transfer changes the runtime balance from 40 to 55. Follow the two reads that still show 40 and the reload that lets the handler see 55."
 author: "jesjupyter (reviewed by ret2basic.eth)"
 date: "2026-01-09"
-readTime: "10 min read"
+updated: "2026-11-27"
+readTime: "8 min read"
 category: "Solana"
 tags: ["Solana", "Security", "Anchor"]
 featured: false
 image: "/images/blog/Solana.jpg"
 ---
 
-Anchor code reviews often include the advice: "After CPI, reload the account." This post explains the *why*.
+A vault’s token account holds **40** tokens. A successful classic SPL Token transfer sends it **15** more. Within the same instruction, the token program’s state now says **55**, while an Anchor handler can still read **40** from `vault.amount`. Both reads have a source. One decodes the account bytes after the call. The other reads the Rust value decoded when the handler started.
 
-TL;DR:
+That distinction matters when a program credits a user with the amount actually received. Reading the same snapshot twice gives a delta of **0**. Keeping the first reading, reloading the destination after the CPI and then subtracting gives **15**. This example assumes a successful transfer without transfer fees. A fee-bearing mint changes the credited delta, while the rule for reading it stays the same. [Anchor’s account wrapper](https://docs.rs/anchor-lang/0.32.1/anchor_lang/accounts/account/struct.Account.html)
 
-- In **native Solana**, you usually work directly with `AccountInfo` (a handle to the account's in-memory runtime state).
-- In **Anchor**, `Account<'info, T>` contains both an `AccountInfo` *and* a deserialized `T` (a cached snapshot).
-- CPI updates the runtime state, but it does **not** automatically update your cached `T`. `reload()` refreshes the cache.
+## Trace the 15-token transfer
 
-## Prerequisites
-
-This article assumes you have seen the following concepts before:
-
-- **CPI** (cross-program invocation): calling another program via `invoke`/`invoke_signed`.
-- **Accounts as a working set**: during instruction execution, accounts live in the runtime and are mutated in-memory.
-- **(De)serialization**: account *data* is bytes; reading structured fields requires deserializing those bytes.
-
-If you know Anchor's `Context` + basic CPI patterns, you're good.
-
-## Examples
-
-Consider a common Anchor pattern: transferring tokens via CPI, then checking a token account's `amount`.
-
-`TokenAccount.amount` lives in the account's **data** (not in lamports).
+In this handler excerpt, `vault` is a mutable `Account<TokenAccount>`. The source belongs to the signing user. Save the destination's starting amount before asking SPL Token to move the tokens.
 
 ```rust
-    // `vault` is an `Account<TokenAccount>` (a deserialized view).
-    // Read before CPI.
-    let vault_before = vault.amount;
-
-    // CPI: SPL Token transfer
-    let cpi_ctx = CpiContext::new(
-        ctx.accounts.token_program.to_account_info(),
-        anchor_spl::token::Transfer {
-            from: user.to_account_info(),
-            to: vault.to_account_info(),
-            authority: ctx.accounts.user.to_account_info(),
-        },
-    );
-    anchor_spl::token::transfer(cpi_ctx, amount)?;
-
-    // Read after CPI.
-    let vault_after = vault.amount;
+let vault = &mut ctx.accounts.vault;
+let before = vault.amount;
+let transfer = anchor_spl::token::Transfer {
+    from: ctx.accounts.user_token_account.to_account_info(),
+    to: vault.to_account_info(),
+    authority: ctx.accounts.user_authority.to_account_info(),
+};
+let cpi = CpiContext::new(ctx.accounts.token_program.to_account_info(), transfer);
+anchor_spl::token::transfer(cpi, 15)?;
+let cached = vault.amount;
+vault.reload()?;
+let received = vault.amount.checked_sub(before);
 ```
 
-Even though the token program updated the token account during the CPI, `vault_before` and `vault_after` will still be the same.
-
-This surprises people because they (reasonably) expect "read again" to mean "read the updated account".
-
-To observe the CPI side effects through Anchor's typed view, you need to reload:
-
-```rust
-    vault.reload().unwrap();
-    let vault_after = vault.amount;
-```
+For this successful transfer, `before` and `cached` are 40. After the reload, `vault.amount` is 55 and `received` is `Some(15)`. A production handler that admits decreases must handle the subtraction failure according to its own accounting rules.
 
 ## What is native Solana doing?
 
@@ -160,52 +131,7 @@ pub trait Lamports<'info>: AsRef<AccountInfo<'info>> {
 }
 ```
 
-The `add_lamports` and `sub_lamports` methods similarly borrow the mutable `lamports` reference from `AccountInfo`.
-
-```rust
-    /// Add lamports to the account.
-    ///
-    /// This method is useful for transferring lamports from a PDA.
-    ///
-    /// # Requirements
-    ///
-    /// 1. The account must be marked `mut`.
-    /// 2. The total lamports **before** the transaction must equal to total lamports **after**
-    ///    the transaction.
-    /// 3. `lamports` field of the account info should not currently be borrowed.
-    ///
-    /// See [`Lamports::sub_lamports`] for subtracting lamports.
-    fn add_lamports(&self, amount: u64) -> Result<&Self> {
-        **self.as_ref().try_borrow_mut_lamports()? = self
-            .get_lamports()
-            .checked_add(amount)
-            .ok_or(ProgramError::ArithmeticOverflow)?;
-        Ok(self)
-    }
-
-    /// Subtract lamports from the account.
-    ///
-    /// This method is useful for transferring lamports from a PDA.
-    ///
-    /// # Requirements
-    ///
-    /// 1. The account must be owned by the executing program.
-    /// 2. The account must be marked `mut`.
-    /// 3. The total lamports **before** the transaction must equal to total lamports **after**
-    ///    the transaction.
-    /// 4. `lamports` field of the account info should not currently be borrowed.
-    ///
-    /// See [`Lamports::add_lamports`] for adding lamports.
-    fn sub_lamports(&self, amount: u64) -> Result<&Self> {
-        **self.as_ref().try_borrow_mut_lamports()? = self
-            .get_lamports()
-            .checked_sub(amount)
-            .ok_or(ProgramError::ArithmeticOverflow)?;
-        Ok(self)
-    }
-```
-
-So lamports behave like native Solana: as long as you re-borrow, you're reading the latest runtime value.
+A fresh borrow after the System Program transfer in the example reads the new lamport balance. Reading the `amount` field of an SPL token account uses a different piece of memory.
 
 ### When interacting with `account`
 
@@ -243,9 +169,9 @@ pub fn try_from(info: &'a AccountInfo<'a>) -> Result<Account<'a, T>> {
 }
 ```
 
-> `try_deserialize` checks the 8-byte account discriminator before deserializing. Anchor also provides `try_from_unchecked`, which calls `try_deserialize_unchecked` and skips that check — but `try_from` (the default path) always validates the discriminator.
+The checks performed by `try_deserialize` depend on the type. Anchor-defined accounts commonly use a discriminator. The SPL token-account wrapper decodes the token program’s layout. Treat the discriminator size and layout as properties of the account type and Anchor version.
 
-This is the key: `T` is copied into your program's stack/heap as a Rust value. It's not a live reference to the runtime bytes.
+At that point the handler owns a Rust value containing the decoded fields. Changing the stored bytes leaves this previously decoded value in memory.
 
 So after CPI, even if the account data bytes in runtime memory change, the cached `T` inside `Account<T>` does not change. But `AccountInfo`-based reads (like lamports helpers) still reflect the latest runtime state.
 
@@ -283,13 +209,7 @@ Note:
 - Detachment only means CPI / runtime changes do not propagate automatically into the view
 ```
 
-One more nuance important for security: if the account is **owned by your program** and has not been closed, Anchor will serialize your cached `T` back into the account at the end of the instruction. If you keep a stale cached `T` after CPI and then mutate it, you can unintentionally overwrite CPI changes.
-
-A simple example:
-1. You make a copy of the data from runtime memory, both the original and your copy have value 1
-2. The CPI modifies the runtime memory, changing the value to 2
-3. But since you are not holding a reference to the runtime memory, the value in your copy remains 1
-4. So, when you read the value from your copy again, it will still be 1, even though the runtime memory now has 2
+For a mutable account owned by the executing application, Anchor can write the local value back on exit. If a call changed the stored bytes, serializing an older local value can overwrite those changes. A token account in this example belongs to the Token Program. The application can refresh its view of that account, but its ordinary exit does not serialize the local token amount back.
 
 ### What is reloading doing?
 
@@ -359,38 +279,13 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsEx
     }
 ```
 
-## Can native Solana always avoid reloading?
+## Pick the read that answers the question
 
-No!
+| Value the handler needs | Where to read it |
+| --- | --- |
+| Current lamports | Borrow the balance through `AccountInfo` after the CPI. |
+| Updated fields in an `Account<T>` | Save any required pre-call values, invoke the CPI, then call `reload()?` before reading the fields again. |
+| Current fields of a zero-copy `AccountLoader<T>` | Release any outstanding data borrow before the CPI, then acquire a fresh `load()` or `load_mut()` borrow afterward. |
+| A value manually deserialized before the call | Decode it again from freshly borrowed account data. |
 
-```rust
-    let mut user = User::deserialize(&mut user_info.try_borrow_data()?.as_ref())?;
-    invoke(...)?;
-    msg!("User balance after: {}", user.balance);
-```
-
-Manually deserializing account data and using `Account<T>` in Anchor are semantically equivalent.
-Both create a cached snapshot detached from runtime state. CPI invalidates both!
-
-The general rule is:
-
-- If you're reading from `AccountInfo` (borrowing lamports or borrowing the raw data bytes and then deserializing *after* CPI), you can see the updated state.
-- If you deserialized *before* CPI and kept the Rust struct around, you have a stale snapshot.
-
-## Practical rule of thumb
-
-Reload (or re-deserialize) when all of the following are true:
-
-1. You perform a CPI that may mutate an account's **data** (not just lamports).
-2. You need to **read/validate** that mutated data later in the same instruction.
-3. You are reading through a cached struct (`Account<T>`, `AccountLoader`, or your own deserialized Rust type).
-
-If you're only checking lamports via `AccountInfo`-based helpers, reloading is usually not necessary.
-
-## Conclusion
-
-The key takeaway is that Anchor's `Account<T>` provides a convenient, type-safe wrapper around account data, but the typed fields you read (via `Deref<Target = T>`) come from a cached snapshot.
-
-After CPI, runtime memory may have changed, but your cached `T` has not—so you must `reload()` (or otherwise re-deserialize) when you want to observe CPI side effects through that typed view.
-
-In contrast, native Solana patterns that re-borrow from `AccountInfo` let you see the latest runtime state, but you still need to be mindful of cached deserialized structs. Understanding where you're reading from (live `AccountInfo` vs cached `T`) is crucial for writing correct Solana programs.
+A reload replaces the local typed value, including edits that have not yet been serialized. It checks the expected program owner and deserializes the data. If the application relies on a relationship between two accounts, it must check that relationship where it uses it. In the opening transfer, the two quantities the application needs are the saved 40 and the newly decoded 55. [Anchor account wrapper](https://docs.rs/anchor-lang/0.32.1/anchor_lang/accounts/account/struct.Account.html) · [Zero-copy account loader](https://docs.rs/anchor-lang/0.32.1/anchor_lang/accounts/account_loader/struct.AccountLoader.html)

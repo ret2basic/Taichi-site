@@ -41,6 +41,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       url,
       type: 'article',
       publishedTime: post.date,
+      modifiedTime: post.updated,
       authors: [post.author],
       section: post.category,
       tags: post.tags,
@@ -71,6 +72,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date,
+    dateModified: post.updated ?? post.date,
     mainEntityOfPage: articleUrl,
     image: `${SITE_URL}${post.image || '/og-image.jpg'}`,
     author: { '@type': 'Person', name: post.author },
@@ -114,7 +116,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[var(--color-line)] pt-6 text-xs text-[var(--color-muted)]">
               <span className="inline-flex items-center gap-2"><UserRound className="h-3.5 w-3.5 text-[var(--color-accent)]" />{post.author}</span>
-              <time dateTime={post.date} className="inline-flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[var(--color-accent)]" />{formatDate(post.date)}</time>
+              <time dateTime={post.date} className="inline-flex items-center gap-2"><Calendar className="h-3.5 w-3.5 text-[var(--color-accent)]" />Published {formatDate(post.date)}</time>
+              {post.updated && <time dateTime={post.updated}>Revised {formatDate(post.updated)}</time>}
               <span className="inline-flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-[var(--color-accent)]" />{post.readTime}</span>
             </div>
           </div>

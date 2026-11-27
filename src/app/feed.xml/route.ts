@@ -1,4 +1,4 @@
-import { getAllPosts } from '@/lib/blog'
+import { getAllPosts, latestPostChange } from '@/lib/blog'
 import { SITE_URL } from '@/lib/site'
 
 function escapeXml(str: string): string {
@@ -34,7 +34,7 @@ export async function GET() {
     <link>${SITE_URL}/blog</link>
     <description>Security research, DeFi deep-dives, and audit engineering from the Taichi Audit Group.</description>
     <language>en</language>
-    <lastBuildDate>${posts[0] ? new Date(posts[0].date).toUTCString() : new Date(0).toUTCString()}</lastBuildDate>
+    <lastBuildDate>${(latestPostChange(posts) ?? new Date(0)).toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
 ${items}
   </channel>

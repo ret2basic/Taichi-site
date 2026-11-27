@@ -102,7 +102,7 @@ export default function BlogClientComponent({ allPosts, categories }: BlogClient
     {
       title: 'Solana Security',
       label: 'Solana / Anchor',
-      description: 'Account creation, CPI state, token programs, and griefing edges.',
+      description: 'Account funding, initialization, state after CPI, and token extensions.',
       href: '/solana-security',
       count: allPosts.filter((post) => post.slug.startsWith('solana-security-series')).length,
     },

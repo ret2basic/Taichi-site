@@ -135,8 +135,8 @@ const research = [
   },
   {
     label: 'Incident reconstruction',
-    title: 'The Solv callback path behind a $2.7M exploit',
-    text: 'A source-to-exploit reconstruction of the accounting path that allowed one deposit to produce two mints.',
+    title: 'The backing behind Solv’s BRO vault receipts',
+    text: 'How receipt supply diverged from backing, which vault was affected, and when participants were compensated.',
     href: '/blog/solv-protocol-hack-analysis',
   },
 ]

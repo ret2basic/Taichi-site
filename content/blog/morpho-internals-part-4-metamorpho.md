@@ -1,31 +1,26 @@
 ---
-title: "Morpho Internals Part 4: MetaMorpho"
+title: "Morpho Internals Part 4: Where a MetaMorpho deposit goes"
 slug: "morpho-internals-part-4-metamorpho"
-excerpt: "How MetaMorpho wraps Morpho markets into a single ERC4626 vault with supply/withdraw queues, role-gated caps, and fee/timelock design."
+excerpt: "Track 60 units through two lending markets. Deposit caps decide where money goes in, while available liquidity and queue order decide what comes back out."
 author: "ret2basic.eth (reviewed by jesjupyter)"
 date: "2026-01-02"
-readTime: "30 min read"
+updated: "2026-11-27"
+readTime: "28 min read"
 category: "DeFi"
 tags: ["Morpho", "Lending", "Source Code Walkthrough"]
 featured: false
 image: "/images/blog/Morpho.jpg"
 ---
 
-MetaMorpho is Morpho's "asset management layer": an ERC4626 wrapper that turns many discrete Morpho markets into a single fungible share token, while preserving Morpho's core design (isolated markets, explicit risk configuration, permissionless user actions).
+A lender deposits 60 USDC into a MetaMorpho V1 vault and receives one kind of transferable vault share. Behind it the vault may lend the 60 to several separate Morpho Blue markets. On a later withdrawal the money can come back from different markets. A direct Blue lender could instead choose a single market and hold its internal supply shares. Choosing the vault delegates that routing decision.
 
-For lenders (suppliers), the smallest unit of interaction with Morpho is a vault. Morpho itself does not ship an "official" vault; instead, third parties create and manage different vaults to serve different risk/return preferences. That means a supplier doesn't just decide to use Morpho—they also choose which curator and vault to trust for market selection and risk parameters.
+## A deposit and a withdrawal through two queues
 
-This part assumes you already understand Morpho markets at the level of:
+Suppose the supply queue lists A, then B. A has room for **30 USDC** below the vault’s cap and B has room for **50**. A deposit of 60 sends 30 to A and 30 to B. Change only B’s headroom to 20 and the deposit cannot finish. `AllCapsReached` reverts the entire transaction, including the earlier supply to A. The depositor receives no shares from that attempt.
 
-- supply vs borrow shares, and why Morpho uses shares rather than tracking balances directly
-- interest accrual updating `totalBorrowAssets` and `totalSupplyAssets`
-- the liquidity constraint `totalBorrowAssets <= totalSupplyAssets`
+For a separate withdrawal, suppose the withdrawal queue lists B, then A, with **8** and **12 USDC** respectively available to this vault. A user entitled to 15 can receive all 15, drawn as 8 from B and 7 from A. A request for 21 fails in full if those are the only sources. A lending position can have a positive asset value while borrowers still have the cash. Raising a deposit cap would not make those loans repay sooner. [MetaMorpho V1 implementation used in this article](https://github.com/morpho-org/metamorpho/blob/37714d67104523f32f8e7e31cd2c7a0506f800aa/src/MetaMorpho.sol)
 
-We'll focus on what MetaMorpho adds on top of Morpho, and how it does it.
-
-MetaMorpho is known as “vault v1”, and there is a recently developed vault v2. We will cover that in the next article.
-
-## 1. Why MetaMorpho is needed for Morpho
+## 1. What the vault does for a lender
 
 Morpho is deliberately minimal: it gives you a set of markets, each identified by a `MarketParams` tuple (loan token, collateral token, oracle, IRM, LLTV). Users can:
 
@@ -40,7 +35,7 @@ If you're a sophisticated lender, you might want to supply across multiple marke
 
 - holding multiple “positions” across markets (each with its own `supplyShares`)
 - rebalancing yourself when rates move
-- dealing with per-market caps, operational hazards, and governance constraints
+- deciding how much exposure to take in each market and monitoring its liquidity
 
 MetaMorpho fills this gap by:
 
@@ -52,7 +47,7 @@ MetaMorpho fills this gap by:
 
 Think of MetaMorpho as “asset management for lenders” sitting on Morpho.
 
-### What MetaMorpho is not
+### Who holds the underlying lending position
 
 MetaMorpho is not a leverage vault, and it is not a borrowing interface. It never calls `Morpho.borrow()` or `Morpho.supplyCollateral()`. Depositing into MetaMorpho only makes you a lender across one or more Morpho markets. To see the distinction in Morpho:
 
@@ -229,7 +224,7 @@ And the interface documents their intended semantics:
 
 This separation solves two different problems:
 
-1. **Deposit routing** wants "best effort": try markets in order until caps are reached; if one market reverts, try the next.
+1. **Deposit routing** wants "best effort": try markets in order until caps are reached; if a market’s supply call reverts inside the guarded call, try the next.
 2. **Withdrawal routing** wants “total accounting”: `totalAssets()` must count all positions, and withdrawals must attempt to free liquidity from a known superset of markets.
 
 ### `setSupplyQueue()`: only include markets with a non-zero cap
@@ -735,8 +730,8 @@ function _withdrawMorpho(uint256 assets) internal {
 Just like deposits:
 
 - It accrues interest per market before computing balances.
-- It uses `try/catch` to skip markets that revert.
-- It reverts only if, after trying all markets, it can't free enough assets.
+- It catches failures of the individual `MORPHO.withdraw` call and can continue to the next market. Balance and interest reads that precede that call sit outside the catch.
+- If the loop ends with assets still required, `NotEnoughLiquidity` reverts the entire withdrawal.
 
 ## 5. How yield is calculated and accounted
 
@@ -833,7 +828,7 @@ $$
 \text{pps} = \frac{\text{totalAssets}}{\text{totalSupply}}
 $$
 
-As Morpho interest accrues, `totalAssets()` increases, so pps increases. ERC4626 conversions (with offset) approximate that pps.
+At a fixed share supply, net interest increases assets per share. Bad-debt write-downs can reduce them, and performance-fee shares dilute existing holders. The actual conversion also includes the virtual offsets and its specified rounding direction.
 
 ## 6. Fee system
 
@@ -935,4 +930,4 @@ if (newTimelock > timelock) {
 }
 ```
 
-This ensures you can always move to a safer governance posture immediately.
+A longer timelock takes effect immediately. A shorter one waits out the existing delay. Fee changes follow a different path: the owner accrues under the old settings first. The first guardian can be set immediately when there is no guardian, while replacing an existing guardian enters the timelock. [Part 5 follows the caller and receiver through these vaults.](/blog/morpho-internals-part-5-integration)

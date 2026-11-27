@@ -1,15 +1,18 @@
 ---
-title: "Morpho Internals Part 3: Oracle"
+title: "Morpho Internals Part 3: What one oracle price buys"
 slug: "morpho-internals-part-3-oracle"
-excerpt: "A deep dive into Morpho's oracle surface area and MorphoChainlinkOracleV2: ERC4626 vault conversions, base/quote feed wiring, two-hop unit cancellation, and the 1e36 SCALE_FACTOR derivation."
+excerpt: "Turn a wstETH price into six-decimal USDC, follow the units through two feeds and see which side of the fraction changes when USDC moves."
 author: "ret2basic.eth (reviewed by jesjupyter)"
 date: "2025-12-31"
-readTime: "30 min read"
+updated: "2026-11-27"
+readTime: "11 min read"
 category: "DeFi"
 tags: ["Morpho", "Lending", "Source Code Walkthrough"]
 featured: false
 image: "/images/blog/Morpho.jpg"
 ---
+
+If one wstETH is worth 3,090 USDC, why does Morpho's oracle return $3{,}090\times10^{24}$? The borrower posts the collateral in 18-decimal units. The loan is recorded in six-decimal USDC. `price()` has to take the core from one set of integer units to the other, with a further $10^{36}$ scale that Morpho removes at the end. A correct quote for one whole token is a quick way to catch a reversed feed or a misplaced power of ten.
 
 Recall that there are two occurrences where `oracle.price()` gets invoked in Morpho.sol. The first occurrence is in `liquidate()`:
 
@@ -48,7 +51,7 @@ Note that fetching collateral price first and then calling the 4-parameter versi
 
 `oracle.price()` is also invoked in `borrow()` and `withdrawCollateral()` implicitly since they call the 3-parameter version of `_isHealthy()`.
 
-**In conclusion, the collateral price is fetched from the oracle whenever Morpho needs to determine if the position is still healthy. This is the only use case of the oracle.** This narrow integration surface is worth emphasizing: in Morpho, the oracle is not used for interest, accounting, or share math. It is only a read-only “relative price” that gets sampled at health-check boundaries.
+The core uses the quote to test borrowing capacity and to convert between repaid debt and seized collateral during liquidation. The three-argument health check returns immediately for a position with zero borrow shares. Interest accrual reads the IRM, and ordinary supply-share conversions use market totals. [Morpho Blue health and liquidation calculations](https://github.com/morpho-org/morpho-blue/blob/f8631a27a2ee76ccd63abb945014d31d9efb0aca/src/Morpho.sol)
 
 ## Factory and oracle.price()
 
@@ -98,16 +101,7 @@ In the oracle implementation, `price()` is the only function (besides the constr
 
 `mulDiv` is OpenZeppelin's `(x * y) / z` with full 512-bit intermediate precision — so `SCALE_FACTOR.mulDiv(baseLeg, quoteLeg)` computes `SCALE_FACTOR * baseLeg / quoteLeg` without overflow on the intermediate product.
 
-Despite the succinctness, this oracle design embeds an enormous amount of information worth discussing, so don't underestimate the complexity.
-
-Upon seeing this code, many question marks arise:
-
-- Why does pricing involve vault?
-- What is “base” and what is “quote”?
-- Why are there 2 base feeds and 2 quote feeds? Why not 1? Why not 3 or more?
-- What is `SCALE_FACTOR` and how does that work?
-
-Let’s call these questions the “big 4” and answer them in order. This is the main quest of this article.
+To check a configured oracle, write down the unit of each leg before multiplying any feed answers.
 
 From a bird's-eye view, `price()` can be read as one ratio:
 
@@ -157,13 +151,13 @@ library ChainlinkDataFeedLib {
 Reading that library clarifies several behavioral details that are easy to miss:
 
 - `feed.latestRoundData()` is called and only `answer` is used.
-- Only `answer >= 0` is enforced. A zero answer is accepted and yields a zero price.
-- Staleness (`updatedAt`) is ignored; the code assumes the feed is maintained according to Chainlink’s guarantees.
+- The library accepts zero and rejects negative answers. A zero base feed makes the numerator zero. A zero quote feed makes the denominator zero, so the price calculation reverts. These outcomes assume the other factors are valid.
+- The library reads the answer without enforcing a maximum age using `updatedAt`. Freshness assumptions belong to the chosen feeds and any additional checks in the integration.
 - When a feed address is `address(0)`, `getPrice()` returns 1 (a multiplicative no-op), and `getDecimals()` returns 0.
 
 The “`address(0)` means 1” convention is the key that makes “0/1/2 feeds per leg” possible with a single code path.
 
-## 0. What does `price()` return?
+## What does one raw collateral unit buy?
 
 As per the [doc](https://docs.morpho.org/get-started/resources/contracts/oracles), Morpho expects `oracle.price()` to be:
 
@@ -189,7 +183,7 @@ with `ORACLE_PRICE_SCALE = 1e36`. You can see the same conversion pattern in liq
 uint256 seizedAssetsQuoted = seizedAssets.mulDivUp(collateralPrice, ORACLE_PRICE_SCALE);
 ```
 
-## 1. Why does pricing involve vault?
+## When the collateral or loan token is a vault share
 
 **Because Morpho can use ERC4626 vault shares as either collateral or loan token.**
 
@@ -229,126 +223,19 @@ Here `BASE_VAULT_CONVERSION_SAMPLE` is typically just 1e18 as shown in the test 
 
 Same for the quote side. When there is no vault, the factor is 1 and disappears.
 
-## 2. What is “base” and what is “quote”?
+## Put a unit on every feed
 
-The terminology base and quote come from traditional finance, see [here](https://corporatefinanceinstitute.com/resources/foreign-exchange/currency-pair/) for reference. Consider the following example:
-
-> It is 2025, and Johnny plans to go to New York for vacation. He resides in Canada and only carries Canadian dollars. Thus, he goes to the currency exchange store and wishes to exchange his CAD to USD. The store clerk states that the quote is USD/CAD = 1.3. It means that 1 USD is equivalent to 1.3 CAD.
-> 
-
-In the currency pair USD/CAD, USD is the base currency and CAD is the quote currency. The same idea applies to the oracle, but in the oracle each `BASE_FEED` or `QUOTE_FEED` itself is a “currency pair”, say `BASE_FEED_1` = USDC/ETH, so you can think of `BASE_FEED / QUOTE_FEED` as “the pair of currency pairs”.
-
-Back to the oracle’s context, if we denote:
-
-- the collateral token denomination by $B_1$ (an asset/unit),
-- the loan token denomination by $Q_1$ (an asset/unit),
-
-then conceptually (ignoring decimal normalization, which Section 4 will handle via `SCALE_FACTOR`) the oracle targets:
+The **base** is what the borrower posts. The **quote** is what they owe. A provider may label a feed “ETH/USD”. Its answer is measured in **USD per ETH**. Use those words when multiplying. For LINK collateral and a DAI loan, suppose the first two feeds report ETH per LINK and USD per ETH, and the quote feed reports USD per DAI. Then
 
 $$
-\mathtt{price()} = 10^{36} \cdot \frac{pB_1 \cdot 10^{-d_{B1}} \cdot pB_2}{pQ_1 \cdot 10^{-d_{Q1}} \cdot pQ_2}
+\frac{(\mathrm{ETH}/\mathrm{LINK})(\mathrm{USD}/\mathrm{ETH})}{\mathrm{USD}/\mathrm{DAI}}=\frac{\mathrm{DAI}}{\mathrm{LINK}}.
 $$
 
-where $d_{B1}$ and $d_{Q1}$ are the decimals of the collateral and loan tokens respectively. (When both tokens share the same decimals the exponent terms cancel and the formula reduces to $10^{36}\cdot pB_1 \cdot pB_2/(pQ_1 \cdot pQ_2)$.)
+The intermediate ETH and USD units cancel. An unused second quote feed has address zero and contributes 1. If there is a single feed that already reports DAI per LINK, it can supply the whole base leg with the other feeds omitted. If collateral consists of vault shares, multiply the base leg by the underlying assets per share. The contract evaluates those conversions with configured integer samples on each leg.
 
-$pB_1$, $pB_2$, $pQ_1$, and $pQ_2$ (written as `pB1`, `pB2`, `pQ1`, `pQ2` in the Solidity comment) are defined as follows:
+The two feed slots on each side support a direct pair or a pair routed through an intermediate asset. The two legs must meet in the same denomination. If a quote-side feed reports USD per USDC, dividing by its answer converts a USD valuation into USDC. That tells us which way the result should move if the stablecoin’s dollar price changes. [MorphoChainlinkOracleV2 and its constructor](https://github.com/morpho-org/morpho-blue-oracles/blob/198d2b149f191d4a07affc8727d27adbaef9ec4d/src/morpho-chainlink/MorphoChainlinkOracleV2.sol)
 
-```solidity
-    // Let B1, B2, Q1, Q2, C be 5 assets, each respectively having dB1, dB2, dQ1, dQ2, dC decimals.
-    // Let pB1 and pB2 be the base prices, and pQ1 and pQ2 the quote prices, so that:
-    // - pB1 is the quantity of 1e(dB2) assets B2 that can be exchanged for 1e(dB1) assets B1.
-    // - pB2 is the quantity of 1e(dC) assets C that can be exchanged for 1e(dB2) assets B2.
-    // - pQ1 is the quantity of 1e(dQ2) assets Q2 that can be exchanged for 1e(dQ1) assets Q1.
-    // - pQ2 is the quantity of 1e(dC) assets C that can be exchanged for 1e(dQ2) assets Q2.
-```
-
-### Unit cancellation intuition
-
-For example:
-
-- Base side: LINK/ETH and ETH/USD
-- Quote side: DAI/USD
-
-Then:
-
-$$
-\frac{(\text{LINK}/\text{ETH})\cdot(\text{ETH}/\text{USD})}{(\text{DAI}/\text{USD})}
-= \frac{\text{LINK}/\text{USD}}{\text{DAI}/\text{USD}}
-= \frac{\text{LINK}}{\text{DAI}}
-$$
-
-In this case the second `QUOTE_FEED` is left as `address(0)` intentionally (its `getPrice()` returns 1, a multiplicative no-op).
-
-### Quick wiring recipes
-
-Below are a few minimal patterns you’ll see in real deployments. Any unset feed/vault is `address(0)`, which behaves like multiplying by 1.
-
-1. **Collateral priced directly in loan**
-    - Wire the direct pair as the base feed, leave the quote feeds empty.
-    - Example (collateral = wstETH, loan = WETH):
-        - `BASE_FEED_1 = wstETH/WETH`, `BASE_FEED_2 = address(0)`
-        - `QUOTE_FEED_1 = QUOTE_FEED_2 = address(0)`
-2. **Token/USDC from Token/ETH and ETH/USD**
-    - Base side turns Token into USD, quote side turns USDC into USD.
-    - Example (collateral = Token, loan = USDC):
-        - `BASE_FEED_1 = Token/ETH`, `BASE_FEED_2 = ETH/USD`
-        - `QUOTE_FEED_1 = USDC/USD`, `QUOTE_FEED_2 = address(0)`
-    - Unit check:
-        
-        $$
-        \frac{(\text{Token}/\text{ETH})\cdot(\text{ETH}/\text{USD})}{(\text{USDC}/\text{USD})} = \frac{\text{Token}}{\text{USDC}}
-        $$
-        
-3. **Add a shares→assets factor**
-    - If collateral is vault shares, set `BASE_VAULT` and choose `BASE_VAULT_CONVERSION_SAMPLE` (often 1e18 shares).
-    - If loan token is vault shares, set `QUOTE_VAULT` and choose `QUOTE_VAULT_CONVERSION_SAMPLE`.
-    - Keep the Chainlink feeds describing the underlying asset pricing path.
-
-### Inverting a feed
-
-The oracle never computes a reciprocal like `1eX / price`. It only ever does:
-
-$$
-\text{price} \propto \frac{(\text{base leg})}{(\text{quote leg})}
-$$
-
-So the way you achieve an inversion is by putting a feed on the other side of the fraction.
-
-**Example:** you have a `USDC/USD` feed, but you need `USD/USDC`. You can get it by setting the feed as quote feed instead of base feed:
-
-$$
-\frac{1}{\text{USDC/USD}} = \text{USD/USDC}
-$$
-
-## 3. Why are there 2 base feeds and 2 quote feeds? Why not 1? Why not 3 or more?
-
-Two feeds is the practical sweet spot.
-
-### Why not just one feed?
-
-Sometimes there is no direct feed for the price you want.
-
-Typical examples:
-
-- You have Token/ETH and ETH/USD, but not Token/USD.
-- You want a cross rate like Token1/Token2 (via USD).
-- You need a wrapper step like Wrapped/Underlying and Underlying/USD.
-
-Two feeds let you chain:
-
-$$
-(A/B)\cdot(B/C) = (A/C)
-$$
-
-### Why not allow 3+ feeds?
-
-It’s a deliberate complexity limit:
-
-- More feeds means more gas and more failure modes.
-- More multiplications increase overflow risk (the contract explicitly assumes the pre-division products fit in 256 bits).
-- In practice, “direct” or “via USD/ETH” covers most markets.
-
-## 4. What is `SCALE_FACTOR` and how does that work?
+## Where the scale factor comes from
 
 `SCALE_FACTOR` is a precomputed constant that makes the returned integer have the right meaning and scaling.
 
@@ -408,7 +295,7 @@ $$
 
 Finally, incorporate the vault conversion samples.
 
-Because the runtime multiplies by `QUOTE_VAULT_CONVERSION_SAMPLE`-scaled conversions and divides by `BASE_VAULT_CONVERSION_SAMPLE`-scaled conversions, `SCALE_FACTOR` includes the ratio:
+At runtime the numerator contains the assets obtained from the base sample and the denominator contains the assets obtained from the quote sample. To normalize those two samples, the constructor multiplies the scale factor by the following ratio.
 
 $$
 \frac{s_Q}{s_B} = \frac{\texttt{QUOTE\_VAULT\_CONVERSION\_SAMPLE}}{\texttt{BASE\_VAULT\_CONVERSION\_SAMPLE}}
@@ -445,21 +332,10 @@ $$
 
 ### **Step 1 — Choose feeds so units cancel to USDC/wstETH**
 
-Pick a common unit $C = \text{USD}$.
-
-- Base leg (collateral side):
-    - `BASE_FEED_1 = wstETH/ETH` (how many ETH per wstETH)
-    - `BASE_FEED_2 = ETH/USD` (how many USD per ETH)
-    - Base leg: $(\text{wstETH}/\text{ETH})\cdot(\text{ETH}/\text{USD}) = \text{wstETH}/\text{USD}$
-- Quote leg (loan side):
-    - `QUOTE_FEED_1 = USDC/USD` (how many USD per USDC)
-    - `QUOTE_FEED_2 = address(0)` (no-op)
-    - Quote leg: $(\text{USDC}/\text{USD})$
-
-Now divide base by quote:
+Pick USD as the common denomination. The base feeds report ETH per wstETH and USD per ETH. The quote feed reports USD per USDC. Leave the second quote feed empty. The feed labels in the configuration are wstETH/ETH, ETH/USD and USDC/USD respectively. Their **answer units** give
 
 $$
-\frac{\text{wstETH}/\text{USD}}{\text{USDC}/\text{USD}} = \text{wstETH}/\text{USDC}
+\frac{(\mathrm{ETH}/\mathrm{wstETH})(\mathrm{USD}/\mathrm{ETH})}{\mathrm{USD}/\mathrm{USDC}}=\mathrm{USDC}/\mathrm{wstETH}.
 $$
 
 Assume no vault shares here, then:
@@ -514,3 +390,5 @@ $$
 $$
 
 That equals 3090 USDC in USDC smallest units ($10^6$), which matches the intuitive spot price.
+
+Change only the quote feed to **0.98 USD per USDC** while wstETH is still worth 3,090 USD. It now takes more USDC to express the same collateral value. After rounding down to six decimals, one wstETH converts to **3,153.061224 USDC**. A calculation that makes the USDC amount fall has inverted the quote leg.

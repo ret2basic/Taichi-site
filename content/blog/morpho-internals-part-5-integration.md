@@ -1,67 +1,26 @@
 ---
-title: "Morpho Internals Part 5: Integration Security Guide"
+title: "Morpho Internals Part 5: Who pays, owns the shares and can withdraw?"
 slug: "morpho-internals-part-5-integration"
-excerpt: "A security-focused guide for integrating with Morpho: an expanded walkthrough of the official integration checklist, with concrete pitfalls and code-level explanations for core and MetaMorpho vault flows."
+excerpt: "Trace the same payment into Morpho Blue and a MetaMorpho V1 vault. The caller, position owner, share owner and recipient can be different addresses."
 author: "ret2basic.eth (reviewed by jesjupyter)"
 date: "2026-01-04"
-readTime: "30 min read"
+updated: "2026-11-27"
+readTime: "8 min read"
 category: "DeFi"
 tags: ["Morpho", "Lending", "Source Code Walkthrough"]
 featured: false
 image: "/images/blog/Morpho.jpg"
 ---
 
-After the long journey from Part 1 to Part 4, we’ve gained a deep understanding of the Morpho ecosystem (markets, IRMs, oracles, vaults). That context makes the [official integration checklist](https://github.com/morpho-org/morpho-security/blob/main/integration-checklist.md) much easier to reason about. In Part 5 we expand the checklist, break down each entry, and explain it with relevant source code. Both developers and security researchers should benefit from this article.
+A router holds 60 USDC and calls Morpho Blue’s `supply` with the user as `onBehalf`. With the underlying allowance in place, the 60 leaves the router and the user receives an internal supply-share balance in that market. If the router later tries to withdraw for the user, Morpho checks whether the user authorized it. The router’s earlier payment grants it no withdrawal authority.
 
-## General Comments
-
-### 1. Must implement ERC20 withdrawal functionality
-
-> Make sure the contract calling Morpho's core contracts or Morpho's vaults has the capacity to withdraw ERC20 tokens from the contract. Otherwise, MORPHO rewards or underlying-protocol rewards could be stuck in the contract (forever...).
-
-The following Morpho doc pages describe the rewards mechanism:
-
-- https://docs.morpho.org/learn/concepts/rewards/
-- https://docs.morpho.org/build/rewards/get-started
-- https://docs.morpho.org/build/rewards/concepts/reward-campaigns
-- https://docs.morpho.org/build/rewards/concepts/distribution-system
-
-Rewards are generated passively when users:
-
-- supply assets to a market
-- borrow from a market
-- or simply deposit collateral without borrowing
-
-Morpho used to use [URD (Universal Rewards Distributor)](https://github.com/morpho-org/universal-rewards-distributor/blob/main/src/UniversalRewardsDistributor.sol) for reward distribution, but it now uses [Merkl](https://merkl.xyz/). However, Morpho/Merkl do not magically “push” rewards into your contract—reward tokens can still end up held by your integration contract address:
-
-- Merkl claiming is parameterized by a `user` address (the Merkle-proof “owner”): integrations fetch claim data for `user={address}` and then call the distributor’s `claim(...)` with that same `user` value.
-- If your integration uses a contract as the position owner (vault/strategy/managed account), then Merkl rewards are attributed to that contract address and claiming will transfer ERC20 reward tokens to the contract.
-- Without an escape hatch (a controlled ERC20 withdrawal/sweep), those reward tokens (and other “stray” tokens like airdrops or underlying protocol incentives) can be stuck forever.
-
-In other words: you don’t need a withdrawal function because Morpho pushes rewards to you automatically; you need it because your contract may become the recipient of reward ERC20s.
-
-### 2. Compound cETH special case
-
-> On Compound the cETH contract token does not behave the same way as the other cTokens (e.g. there's no `underlying()` getter, the amount needs to be passed as `msg.value`, ...).
-
-cETH code is [here](https://etherscan.io/token/0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5#code). You can use [cUSDC](https://etherscan.io/token/0x39aa39c021dfbae8fac545936693ac917d5e7563#code) as a contrast.
-
-This item is relevant when your integration touches Morpho's legacy Compound optimizer flavor (Morpho-Compound). You only need to care about cETH if your integration (contract or off-chain code) is interacting with Compound markets where the underlying is native ETH, i.e. the market's cToken is cETH. Typical scenarios:
-
-- Your contract integrates Morpho’s Compound flavor and ends up needing to interact with the underlying cToken (directly or via a “Lens”/market-discovery layer) to:
-    - detect the underlying asset (`underlying()`), or
-    - supply/repay/borrow/redeem through cTokens in some path, or
-    - do routing/quoting that assumes “every cToken has an underlying ERC20”.
-- Any generic code that treats all cTokens uniformly (calls `underlying()`, uses `IERC20` approvals, assumes non-payable `mint/repay`) will break on cETH because:
-    - cETH has no `underlying()` (it’s ETH),
-    - `mint` / `repayBorrow` are payable and require the amount as `msg.value`,
-    - withdrawals/redemptions send native ETH, so the receiver contract must be able to accept ETH.
+Send the same 60 through a MetaMorpho V1 vault instead. With `deposit(60 USDC, user)`, the router pays and the user receives transferable **vault** shares. For the router to redeem those shares later on the user’s behalf, it needs a vault-share allowance. An underlying-token approval, Blue delegation and a vault-share allowance live in three different places. The distinction matters most when the payer, position owner and final recipient are different addresses. [Morpho Blue implementation](https://github.com/morpho-org/morpho-blue/blob/f8631a27a2ee76ccd63abb945014d31d9efb0aca/src/Morpho.sol) · [ERC-4626 entry and exit interfaces](https://eips.ethereum.org/EIPS/eip-4626)
 
 ## Morpho Core Protocol Integration
 
 ### 1. Closing positions without dust
 
-> You can repay/withdraw the whole debt/supply by passing `type(uint256).max` as argument to avoid leaving dust on Morpho.
+Some older Morpho integration guidance uses a maximum-value sentinel to close a position. The exact ABI determines how to express a full exit.
 
 In Morpho Blue, all four position functions (`supply`, `withdraw`, `borrow`, `repay`) require exactly one of `assets` or `shares` to be zero (`exactlyOneZero(assets, shares)`). Morpho Blue does not special-case `type(uint256).max` as "withdraw/repay everything" — if you pass `type(uint256).max` as `shares`, the subsequent `position[id][onBehalf].supplyShares -= shares` will underflow and revert because no one holds that many shares.
 
@@ -77,15 +36,11 @@ Instead, close positions by passing the exact share balance (i.e., use the `shar
     /// roundings between shares and assets.
 ```
 
-### 2. Positions are non-fungible
+### 2. Internal positions and transferable vault shares
 
-> Positions on Morpho are not fungible. This means that you will not receive an interest-bearing token as on Aave or Compound. Instead, Morpho stores your position in its own storage. To get a fungible position on top of Morpho, you'll need to use Morpho's ERC4626-based vaults.
-
-This means that if you call `Morpho.supply()` directly, the position is linked to your address and cannot be split into transferable pieces. If you use a Morpho vault instead, the position is represented as vault shares, so it can be split into arbitrary amounts and transferred.
+If you call `Morpho.supply()` directly, the position is linked to your address and cannot be split into transferable pieces. If you use a Morpho vault instead, the position is represented as vault shares, so it can be split into arbitrary amounts and transferred.
 
 ### 3. Supplying on behalf of another address
-
-> On Morpho, it's allowed to supply on behalf of another address.
 
 ```solidity
     function supply(
@@ -104,9 +59,6 @@ Withdrawals are different because they move assets out of Morpho, so they’re p
 ## Morpho ERC4626 Vaults (MetaMorpho) Integration
 
 ### Vaults only pipe assets into Morpho
-
-> Vaults can only supply/withdraw assets into/from Morpho.
-> 
 
 A MetaMorpho vault does not have a strategy engine. It holds one ERC20 `asset()` and, when it wants to deploy or free liquidity, it only interacts with Morpho markets by supplying and withdrawing that same asset.
 
@@ -163,8 +115,6 @@ function _withdrawMorpho(uint256 assets) internal {
 
 ### Handle ERC4626 `receiver` vs `owner` carefully
 
-> ERC4626 has several arguments (`receiver` and `owner`), so make sure to initialize them with the right values. Otherwise, you risk sending tokens to the wrong address. Set `receiver == owner` when the caller is depositing for itself.
-
 ERC4626 intentionally separates “where value goes” from “whose shares are being spent”. That flexibility is useful for managed accounts, vault wrappers, and routers — but it also makes it easy to accidentally point one of the addresses at the wrong party.
 
 ```solidity
@@ -193,4 +143,23 @@ Second, splitting `receiver` from `owner` is a footgun: it is valid to burn Alic
 
 On the way in, the analogous pitfall is `deposit(assets, receiver)` / `mint(shares, receiver)`: the depositor provides assets, but the share owner after the call is `receiver`. Accidentally setting `receiver` to a router / operator / vault address means the user paid, but someone else owns the shares.
 
-So the checklist’s default is correct: for self-directed UX, use `receiver == owner` on exits, and for entries use `receiver` as “the actual share owner”. Only split these when you have an explicit, reviewed reason — and if `caller != owner`, make the share allowance requirement part of the integration design.
+For a user redeeming their own shares to their own wallet, the receiver and owner are the same address. For a router handling a payout to another address, check the share owner’s approval and the chosen asset recipient separately.
+
+## Where a reward payment goes
+
+Campaign rewards have their own eligibility and distribution rules. A supply, loan or collateral balance alone does not guarantee a reward. If a campaign accrues to an integration contract, identify the beneficiary recorded by the distributor and the destination of the claim. Then check who can move those tokens on behalf of the intended recipients. Keep the reward balance separate from the assets already owed to vault shareholders. [Morpho rewards documentation](https://docs.morpho.org/learn/concepts/rewards/)
+
+## A separate case for legacy Morpho-Compound
+
+The historical checklist also covered Compound v2. The cETH market accepts native ETH, whereas cUSDC pulls an ERC-20 underlying. [cETH contract](https://etherscan.io/token/0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5#code) · [cUSDC contract](https://etherscan.io/token/0x39aa39c021dfbae8fac545936693ac917d5e7563#code)
+
+This item is relevant when your integration touches Morpho's legacy Compound optimizer flavor (Morpho-Compound). You only need to care about cETH if your integration (contract or off-chain code) is interacting with Compound markets where the underlying is native ETH, i.e. the market's cToken is cETH. Typical scenarios:
+
+- Your contract integrates Morpho’s Compound flavor and ends up needing to interact with the underlying cToken (directly or via a “Lens”/market-discovery layer) to:
+    - detect the underlying asset (`underlying()`), or
+    - supply/repay/borrow/redeem through cTokens in some path, or
+    - do routing/quoting that assumes “every cToken has an underlying ERC20”.
+- Any generic code that treats all cTokens uniformly (calls `underlying()`, uses `IERC20` approvals, assumes non-payable `mint/repay`) will break on cETH because:
+    - cETH has no `underlying()` (it’s ETH),
+    - `mint` / `repayBorrow` are payable and require the amount as `msg.value`,
+    - withdrawals/redemptions send native ETH, so the receiver contract must be able to accept ETH.

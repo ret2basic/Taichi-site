@@ -8,6 +8,7 @@ export interface BlogPost {
   excerpt: string
   author: string
   date: string
+  updated?: string
   readTime: string
   category: string
   tags: string[]
@@ -51,6 +52,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
       excerpt: data.excerpt || '',
       author: data.author || 'Anonymous',
       date: data.date || new Date().toISOString().split('T')[0],
+      updated: data.updated,
       readTime: data.readTime || '5 min read',
       category: data.category || 'General',
       tags: data.tags || [],
@@ -62,6 +64,15 @@ export function getPostBySlug(slug: string): BlogPost | null {
     console.error(`Error reading post ${slug}:`, error)
     return null
   }
+}
+
+export function latestPostChange(posts: BlogPost[]): Date | undefined {
+  let latest = ''
+  for (const post of posts) {
+    const date = post.updated ?? post.date
+    if (date > latest) latest = date
+  }
+  return latest ? new Date(latest) : undefined
 }
 
 export function getFeaturedPosts(): BlogPost[] {

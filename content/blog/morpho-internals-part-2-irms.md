@@ -1,46 +1,33 @@
 ---
-title: "Morpho Internals Part 2: IRMs"
+title: "Morpho Internals Part 2: How the borrow-rate curve moves"
 slug: "morpho-internals-part-2-irms"
-excerpt: "How Morpho Blue computes borrow rates: FixedRate warm-up and a deep dive on AdaptiveCurve with utilization-driven anchor updates."
+excerpt: "With the same 4% anchor, 85% and 95% utilization produce very different rates. Separate the price of borrowing now from the rate carried into the next interval."
 author: "ret2basic.eth (reviewed by jesjupyter)"
 date: "2025-12-25"
-readTime: "1 hour read"
+updated: "2026-11-27"
+readTime: "21 min read"
 category: "DeFi"
 tags: ["Morpho", "Lending", "Source Code Walkthrough"]
 featured: false
 image: "/images/blog/Morpho.jpg"
 ---
 
-Recall that in part 1 we walked through `Morpho._accrueInterest()`:
+Two Morpho Blue markets can show 90% utilization and quote different rates. Each adaptive market has its own stored rate at target, shaped by its earlier use. To price an interval, the model reads that starting rate, measures utilization against the target and computes both a rate to charge and an anchor to carry forward.
 
-```solidity
-function _accrueInterest(MarketParams memory marketParams, Id id) internal {
-    uint256 elapsed = block.timestamp - market[id].lastUpdate;
-    if (elapsed == 0) return;
+## What changes when 50 more units are borrowed?
 
-    if (marketParams.irm != address(0)) {
-        uint256 borrowRate = IIrm(marketParams.irm).borrowRate(marketParams, market[id]);
-        uint256 interest = market[id].totalBorrowAssets.wMulDown(borrowRate.wTaylorCompounded(elapsed));
-        ...
-     }
-     ...
- }
-```
+Compare three snapshots with 1,000 units supplied, a stored anchor equivalent to **4% per year** and zero elapsed time since the last update. Compare the annualized simple equivalents of the per-second rates. At 900 borrowed, utilization is on target and the quote is 4%. At 950, the error is $(0.95-0.90)/(1-0.90)=0.5$. The multiplier is $1+3(0.5)=2.5$, giving **10%**. At 850 borrowed, the error is $-0.05/0.90$ and the multiplier is $1+0.75(-0.05/0.90)$, giving about **3.83%**. Fixed-point rounding is negligible at this precision.
 
-The function calls `irm.borrowRate()` to fetch the market’s current borrow rate. That borrow rate becomes the $r$ in $e^{rt} - 1$ when computing interest.
+These are instantaneous comparisons. Let time pass at 95% utilization and the anchor itself rises, subject to its cap. `borrowRateView` can calculate the interval quote without writing storage. When Morpho calls `borrowRate`, it gets the interval's average borrow rate, and the IRM stores the ending **rate at target** for next time. Feeding the ending anchor directly into the previous interval’s interest calculation would mix two different quantities. [AdaptiveCurveIrm implementation](https://github.com/morpho-org/morpho-blue-irm/blob/58ce91fd04840372443a7080a5b32067b17b3d60/src/adaptive-curve-irm/AdaptiveCurveIrm.sol)
 
-In this part of the series we discuss how Morpho IRMs work and deep dive into `irm.borrowRate()`.
-
-Morpho implements two IRMs in `morpho-blue-irm`: `AdaptiveCurveIrm` and `FixedRateIrm`. We will spend more time on `AdaptiveCurveIrm` because it is the "production" model used most often, but we start with `FixedRateIrm` as a warm-up.
-
-One theme to keep in mind throughout this article: Morpho accrues interest over a time interval since the last update, so the "right" borrow rate to apply is the **average borrow rate over that interval**. `FixedRateIrm` makes that trivial (the rate is constant), while `AdaptiveCurveIrm` explicitly computes an average and updates internal state.
+`FixedRateIrm` in the source repository makes a useful comparison because it returns one configured per-second rate for the market ID. The market’s chosen, enabled IRM determines which model actually runs.
 
 ## Background: units and fixed-point math
 
 This post is much easier to follow if you lock in three "unit rules" up front:
 
 1. **Borrow rates are per-second and WAD-scaled.** The IRM returns a per-second rate $r$ where $1e18$ represents 1.0.
-    - Example: an annual rate of 4% is turned into a per-second WAD value by: $r = 0.04 / \text{secondsPerYear}$.
+    - Example: the integer for a 4% simple APR is $\lfloor 0.04\times10^{18}/31{,}536{,}000\rfloor$. Dividing by $10^{18}$ recovers the rate per second.
 2. **WAD-scaled values don’t all have the same "unit".** `utilization`, `err`, `speed`, and `linearAdaptation` are all stored as fixed-point WAD numbers, but they don’t all represent the same kind of quantity.
     - `utilization` and `err` are dimensionless fractions.
     - `speed` is "per second" (so that `speed * elapsed` is dimensionless).
@@ -73,24 +60,24 @@ The approximation is only about fixed-point rounding; conceptually it’s the sa
 
 ### borrowAPY and supplyAPY
 
-The Morpho docs define APYs (annualized, compounding-aware) from the per-second `borrowRate` returned by the IRM:
+A quoted APY projects a rate over a year. Let $r$ be the per-second borrow rate after dividing the on-chain integer by $10^{18}$, $T$ be the seconds in a year, $u$ be utilization, and $f$ be the market fee as a fraction of interest. If those inputs stay constant, the continuous-compounding quotes are
 
-- **Borrow APY:** $\text{borrowAPY} = e^{\text{borrowRate} \cdot \text{secondsPerYear}} - 1$
-- **Supply APY:** $\text{supplyAPY} = \text{borrowAPY} \cdot u \cdot (1-\text{fee})$
+$$
+\begin{aligned}
+\mathrm{borrowAPY} &= e^{rT}-1, \\
+\mathrm{supplyAPY} &= e^{rT u(1-f)}-1.
+\end{aligned}
+$$
 
-Where `fee` is the per-market curator/protocol fee and $u$ is utilization.
-
-Note that these two concepts aren’t implemented in the contract. The frontend UI derives borrowAPY and supplyAPY from `borrowRate`.
+For a borrow APR of 10%, utilization of 95% and zero market fee, these give about **10.52% borrow APY** and **9.97% supply APY**. Only the borrowed portion earns interest. Apply that fraction to the rate before compounding. A vault can charge its own performance fee on top. Actual returns depend on later market activity and the contract's discrete accruals. [Morpho’s market data and supply APY formula](https://docs.morpho.org/developers/blue/tutorials/get-data/)
 
 Also note: the AdaptiveCurve implementation bounds the anchor rate (`rateAtTarget`, i.e., $r_{90\%}$) between `MIN_RATE_AT_TARGET = 0.1%/year` and `MAX_RATE_AT_TARGET = 200%/year` (both expressed as per-second WAD rates in `ConstantsLib`).
 
 ## FixedRateIrm
 
-**Code:** https://github.com/morpho-org/morpho-blue-irm/blob/main/src/fixed-rate-irm/FixedRateIrm.sol
+**Code:** https://github.com/morpho-org/morpho-blue-irm/blob/58ce91fd04840372443a7080a5b32067b17b3d60/src/fixed-rate-irm/FixedRateIrm.sol
 
-Borrow rate is the interest rate per second that borrowers pay on their loans. `FixedRateIrm` is intentionally simple: governance (or whoever controls the IRM) sets a per-market borrow rate once, and Morpho reads it later.
-
-One nuance from the actual implementation: `FixedRateIrm` does **not** implement access control on `setBorrowRate`—the rate is simply "write-once per market id". In practice this still ends up being controlled by whoever is coordinating market creation (and by Morpho governance enabling the IRM address), but it’s worth knowing the contract itself does not enforce an owner.
+The fixed model stores a single per-second rate per market ID. Any caller can set the first valid rate for an ID. The function enforces a positive value and a cap, then stores it permanently for that ID. Governance enabling the IRM address and a caller setting a particular market’s rate are separate decisions.
 
 ```solidity
 mapping(Id => uint256) public borrowRateStored;
@@ -126,7 +113,7 @@ One important detail: `FixedRateIrm.borrowRate()` reverts if the rate is not set
 
 ## AdaptiveCurveIrm
 
-**Code:** https://github.com/morpho-org/morpho-blue-irm/blob/main/src/adaptive-curve-irm/AdaptiveCurveIrm.sol
+**Code:** https://github.com/morpho-org/morpho-blue-irm/blob/58ce91fd04840372443a7080a5b32067b17b3d60/src/adaptive-curve-irm/AdaptiveCurveIrm.sol
 
 **Doc:** https://docs.morpho.org/get-started/resources/contracts/irm
 
@@ -452,7 +439,7 @@ In Solidity, this is `linearAdaptation = speed * elapsed` and the update is `sta
 
 This "relative" (multiplicative) update has a few practical advantages on-chain:
 
-- **Call-frequency invariance:** splitting $\Delta t$ into many smaller accruals gives the same result as one big accrual because $e^{a}\,e^{b}=e^{a+b}$.
+- **Splitting the interval.** With constant error and exact, unclamped arithmetic, exponential updates compose to the same ending anchor. In the contract, fixed-point approximations, clamping and changes in utilization can change the outcome. The interest charged also uses a sampled average of the anchor.
 - **Scale-free adjustments:** the model changes rates by a percentage, not a fixed absolute amount, so it behaves sensibly whether rates are at 1% APR or 100% APR.
 - **Positivity by construction:** multiplying by $e^{x}$ cannot flip the sign of the rate, and the implementation still clamps to `[MIN_RATE_AT_TARGET, MAX_RATE_AT_TARGET]` for safety.
 
@@ -464,7 +451,7 @@ $$
 r = \begin{cases}\left(\left(1 - \frac{1}{k_d}\right) \cdot e(u) + 1\right) \cdot \bar r_{90\%} & \text{if } e(u) < 0 \\[10pt]\left((k_d - 1) \cdot e(u) + 1\right) \cdot \bar r_{90\%} & \text{if } e(u) \geq 0\end{cases}
 $$
 
-Here $\bar r_{90\%}$ is **the average anchor** `avgRateAtTarget` returned by the trapezoidal step, and $r$ is the average borrow rate that Morpho uses for $e^{rt}-1$. The stored `endRateAtTarget` is kept only to seed the next interval.
+Here $\bar r_{90\%}$ is the interval-average anchor. The curve turns it into the average borrow rate returned to Morpho. Blue uses a third-order Taylor approximation for compounded interest over the elapsed time. The ending anchor belongs to the next interval.
 
 Both cases collapse to a single linear form:
 
@@ -476,7 +463,7 @@ $$
 
 The `+1` is the intercept that makes the curve pass through the anchor rate. In `_curve()` the borrow rate is modeled as $r = (\text{coeff} \cdot e(u) + 1)\,\bar r_{90\%}$, so when the utilization error $e(u)=0$ (exactly at the 90% target), the term inside parentheses evaluates to 1 and Morpho returns the average anchor $\bar r_{90\%}$ instead of zero.
 
-The curve is asymmetric: rates ramp up 4× steeper above target than they decay below target. Concretely, the slope above target is $k_d - 1 = 3$ while the slope below target is $1 - 1/k_d = 0.75$, a ratio of $(k_d - 1)/(1 - 1/k_d) = k_d = 4$. At the extremes, $e(u)=-1$ gives $r = \bar r_{90\%}/4$ (minimum) and $e(u)=1$ gives $r = 4\,\bar r_{90\%}$ (maximum), so the full borrow-rate range spans $[\bar r_{90\%}/4,\; 4\,\bar r_{90\%}]$. **But why design this way?** When utilization is above target, lenders’ funds are nearly fully deployed and any shock (withdrawals, borrower growth, price moves) risks hitting a hard liquidity wall. Raising rates aggressively in that regime creates strong pressure for borrowers to repay or for new suppliers to enter, restoring a safe buffer quickly. Conversely, when utilization is well below target the situation is merely "cash drag": capital is idle but not threatening solvency, so the protocol only trims rates gently to encourage more borrowing without shocking existing positions. In short, the asymmetric slope reflects two different economic priorities: severe penalties to cure liquidity stress when the pool is tight, and mild incentives to avoid over-penalizing lenders when the pool has slack.
+The slopes with respect to **normalized error** are 3 above target and 0.75 below, a fourfold difference. A percentage point of utilization also covers nine times as much normalized error above the 90% target as below it. Holding the anchor fixed, the slope per percentage point of utilization is therefore **36 times** as large above target. At the two endpoints the multipliers are 4 and 0.25. This is why moving five points above target has a much larger effect on the opening quote than moving five points below it.
 
 #### Full derivation as in the long comment
 

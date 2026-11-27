@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/solana-security' },
   openGraph: {
     title: 'Solana Security Series',
-    description: 'A practical playbook for tracing real Solana attack surfaces.',
+    description: 'Follow account funding, ownership, cached state and token balances through a Solana instruction.',
     url: '/solana-security',
   },
 }
@@ -36,16 +36,16 @@ export default function SolanaSecuritySeriesPage() {
 
   const focusAreas = [
     {
-      title: 'Protocol-level exploit patterns',
-      description: 'Reproducible attack surfaces across System, Token, and ATA flows.',
+      title: 'Account ownership and funding',
+      description: 'Which program owns the account, who pays the rent shortfall, and which signer can spend the tokens.',
     },
     {
       title: 'Account layout + initialization',
       description: 'SPL vs Token2022 data layout, extension semantics, and init invariants.',
     },
     {
-      title: 'Reviewer-grade traces',
-      description: 'Instruction-by-instruction walks aligned with on-chain logs.',
+      title: 'Reading the transaction log',
+      description: 'Use a return value in the log to check how much storage the token program requested.',
     },
   ]
 
@@ -83,7 +83,7 @@ export default function SolanaSecuritySeriesPage() {
               <p className="font-mono text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">Keep exploring</p>
               <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.04em] text-[var(--color-ink)]">More security research across chains</h2>
               <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">
-                Browse exploit analysis, protocol internals, cryptography, and DeFi math in the full archive.
+                Browse incident reviews, protocol internals, cryptography, and DeFi math in the full archive.
               </p>
             </div>
             <Link
