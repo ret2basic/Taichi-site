@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import React from 'react'
-import { Manrope, Fira_Code } from 'next/font/google'
+import { Manrope, Fira_Code, Instrument_Serif } from 'next/font/google'
 import './globals.css'
+import './audit.css'
 import { DarkModeProvider } from '../lib/DarkModeContext'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
@@ -16,6 +17,14 @@ const firaCode = Fira_Code({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-fira-code',
+})
+
+const editorial = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-editorial',
 })
 
 export const metadata: Metadata = {
@@ -44,7 +53,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
-    description: 'Competition-tested audits and source-level research for systems that move value.',
+    description: SITE_DESCRIPTION,
     url: 'https://taichiaudit.com',
     siteName: 'Taichi Audit Group',
     images: [
@@ -61,7 +70,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
-    description: 'Competition-tested audits and source-level research for systems that move value.',
+    description: SITE_DESCRIPTION,
     images: ['/og-image.jpg'],
     site: '@TaichiAudit',
     creator: '@TaichiAudit',
@@ -128,7 +137,7 @@ export default function RootLayout({
   `
 
   return (
-    <html lang="en" className={`scroll-smooth ${manrope.variable} ${firaCode.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`scroll-smooth ${manrope.variable} ${firaCode.variable} ${editorial.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {umamiWebsiteId && umamiScriptSrc ? (

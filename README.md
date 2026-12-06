@@ -2,6 +2,10 @@
 
 Public website and security research archive for Taichi Audit Group.
 
+## Design principles
+
+Start from first principles and intuition. Pick a real task, such as checking a finding or requesting an audit. Identify the facts the visitor needs, follow the path they would naturally take, and try it with real content on a phone and a desktop. The vault example lets readers test the same reasoning against a deposit with a known outcome.
+
 ## What is included
 
 - Editorial homepage for audit positioning, technical coverage, review process, public proof, and intake
@@ -54,7 +58,7 @@ featured: false
 image: "/images/blog/cover.jpg"
 ```
 
-Shared links and public track-record figures are maintained in `src/lib/constants.ts`. Verify those figures against the public portfolio before updating them.
+Shared links and team figures are maintained in `src/lib/constants.ts`. The homepage and work page share the per-report findings in `src/components/FindingTable.tsx`. Check figures against the [team portfolio](https://github.com/TaiChiAuditGroup/Portfolio).
 
 ## Environment
 
