@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import React from 'react'
-import { Manrope, Fira_Code, Instrument_Serif } from 'next/font/google'
+import { Manrope, Fira_Code } from 'next/font/google'
 import './globals.css'
 import './audit.css'
 import { DarkModeProvider } from '../lib/DarkModeContext'
@@ -17,14 +17,6 @@ const firaCode = Fira_Code({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-fira-code',
-})
-
-const editorial = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  display: 'swap',
-  variable: '--font-editorial',
 })
 
 export const metadata: Metadata = {
@@ -96,10 +88,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f1eb' },
-    { media: '(prefers-color-scheme: dark)', color: '#11120f' },
-  ],
+  themeColor: '#0a1b1c',
 }
 
 export default function RootLayout({
@@ -137,7 +126,7 @@ export default function RootLayout({
   `
 
   return (
-    <html lang="en" className={`scroll-smooth ${manrope.variable} ${firaCode.variable} ${editorial.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`scroll-smooth ${manrope.variable} ${firaCode.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {umamiWebsiteId && umamiScriptSrc ? (

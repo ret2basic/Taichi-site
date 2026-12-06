@@ -44,7 +44,7 @@ export default function BlogClientComponent({ allPosts, categories }: { allPosts
 
   return (
     <>
-      <section className="audit-width editorial-row">
+      <section className="audit-width content-section">
         <div><h2>Research series</h2></div>
         <div className="series-pair">
           {series.map(item => (
@@ -56,7 +56,7 @@ export default function BlogClientComponent({ allPosts, categories }: { allPosts
           ))}
         </div>
       </section>
-      <section id="all-research" className="audit-width editorial-row">
+      <section id="all-research" className="audit-width content-section">
         <div><h2>Articles</h2><a href="/feed.xml" className="audit-link">Subscribe via RSS ↗</a></div>
         <div>
           <div className="research-filters">

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import PageShell from '@/components/PageShell'
+import PageShell, { PageIntro } from '@/components/PageShell'
 import ContactSection from '@/components/ContactSection'
 import { pageMetadata, SITE_NAME, SITE_URL } from '@/lib/site'
 
@@ -33,15 +33,14 @@ export default function ServicesPage() {
   return (
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <header className="audit-width page-title">
-        <h1>Audit <em>services.</em></h1>
-        <p>At least two researchers review an agreed code revision. You receive a report tied to that commit and a follow-up review of the fixes.</p>
-      </header>
-      <section className="audit-width editorial-row">
+      <PageIntro title="Audit services">
+        At least two researchers review an agreed code revision. You receive a report tied to that commit and a follow-up review of the fixes.
+      </PageIntro>
+      <section className="audit-width content-section">
         <div><h2>Review scope</h2><p>Send the contracts, programs and external systems on which your users depend.</p></div>
-        <dl className="audit-list">{scopes.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+        <dl className="audit-list service-cards">{scopes.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
       </section>
-      <section className="audit-width editorial-row">
+      <section className="audit-width content-section">
         <div><h2>During a review</h2><Link href="/work#findings" className="audit-link">Read past findings →</Link></div>
         <dl className="audit-list">
           <div><dt>Agree on the rules</dt><dd>We map assets, roles, dependencies and the properties your users rely on. Your team confirms the model and the review commit.</dd></div>
@@ -49,7 +48,7 @@ export default function ServicesPage() {
           <div><dt>Report and verify</dt><dd>Each finding includes the affected code, impact, severity and a suggested fix. The final report records which changes we reviewed and the status of each finding.</dd></div>
         </dl>
       </section>
-      <section className="audit-width editorial-row">
+      <section className="audit-width content-section">
         <div><h2>Before kickoff</h2></div>
         <div className="audit-faq">{questions.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </section>

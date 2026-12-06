@@ -1,5 +1,5 @@
 import { pageMetadata } from '@/lib/site'
-import PageShell from '@/components/PageShell'
+import PageShell, { PageIntro } from '@/components/PageShell'
 import AboutSection from '@/components/AboutSection'
 
 export const metadata = pageMetadata(
@@ -11,10 +11,9 @@ export const metadata = pageMetadata(
 export default function AboutPage() {
   return (
     <PageShell>
-      <header className="audit-width page-title">
-        <h1>About <em>Taichi.</em></h1>
-        <p>We are an independent security research group. We audit protocols that hold assets, verify proofs or give someone permission to act.</p>
-      </header>
+      <PageIntro title="About Taichi">
+        We are an independent security research group. We audit protocols that hold assets, verify proofs or give someone permission to act.
+      </PageIntro>
       <AboutSection />
     </PageShell>
   )

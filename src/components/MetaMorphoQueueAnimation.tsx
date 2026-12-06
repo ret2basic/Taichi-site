@@ -200,7 +200,7 @@ export default function MetaMorphoQueueAnimation() {
                   key={`${line}-${lineNumber}`}
                   className={`rounded-md px-3 py-1 ${
                     isActive
-                      ? 'bg-[var(--color-accent)]/20 text-[#ffb093]'
+                      ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
                       : 'text-white/65'
                   }`}
                 >

@@ -8,7 +8,7 @@ Start from first principles and intuition. Pick a real task, such as checking a 
 
 ## What is included
 
-- Editorial homepage for audit positioning, technical coverage, review process, public proof, and intake
+- Team homepage with jade-and-titanium artwork, linked report cards, and an interactive vault accounting example
 - Dedicated service, selected-work, and audit-intake pages that keep the commercial journey on-domain
 - Searchable research index with category filters and shareable query parameters
 - Markdown research articles with math, syntax highlighting, stable heading anchors, table of contents, reading progress, image lightboxes, and series navigation

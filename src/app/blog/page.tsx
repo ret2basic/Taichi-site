@@ -1,4 +1,4 @@
-import PageShell from '@/components/PageShell'
+import PageShell, { PageIntro } from '@/components/PageShell'
 import BlogClientComponent from '@/components/BlogClientComponent'
 import { getAllCategories, getAllPosts } from '@/lib/blog'
 import { pageMetadata, SITE_NAME, SITE_URL } from '@/lib/site'
@@ -48,10 +48,9 @@ export default async function BlogPage() {
   return (
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <header className="audit-width page-title">
-        <h1>Research <em>notes.</em></h1>
-        <p>Read how vaults account for deposits, how Solana programs update accounts and how a protocol’s published rules compare with its code.</p>
-      </header>
+      <PageIntro title="Research notes">
+        Read how vaults account for deposits, how Solana programs update accounts and how a protocol’s published rules compare with its code.
+      </PageIntro>
       <BlogClientComponent allPosts={postSummaries} categories={categories} />
     </PageShell>
   )
