@@ -1,28 +1,39 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import sculpture from '@/assets/balance-study.webp'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { AUDIT_REQUEST_PATH } from '@/lib/constants'
+import { maiaReport } from '@/lib/reports'
 
 export default function HeroSection() {
   return (
-    <header id="home" className="studio-hero">
-      <div className="hero-art" aria-hidden="true">
-        <Image src={sculpture} alt="" fill priority
-          sizes="(max-width: 700px) 100vw, 78vw" />
-      </div>
-      <div className="audit-width hero-inner">
-        <div className="hero-copy">
-          <h1>Smart contract <span>audits.</span></h1>
-          <p>We start with what a protocol promises its users. Who owns the assets? Who can move them? Our researchers follow those answers through the code and check the fixes with your engineers.</p>
-          <div className="action-row">
-            <Link href={AUDIT_REQUEST_PATH} className="audit-button" data-umami-event="hero-request-audit">
-              Request an audit <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <Link href="/work#findings" className="hero-link" data-umami-event="hero-view-work">Read our findings</Link>
-          </div>
+    <div id="home" className="audit-width practice-intro">
+      <header className="practice-copy">
+        <h1>Security audits<br /><em>for protocols.</em></h1>
+        <p>We review smart contracts for DeFi protocols, bridges and wallets. At least two researchers examine the code and check the fixes with your engineers.</p>
+        <div className="action-row">
+          <Link href={AUDIT_REQUEST_PATH} className="audit-button" data-umami-event="hero-request-audit">
+            Request an audit <ArrowRight aria-hidden="true" size={17} />
+          </Link>
+          <Link href="/services" className="audit-link">What a review includes</Link>
         </div>
-      </div>
-    </header>
+      </header>
+      <article className="report-cover" aria-labelledby="cover-title">
+        <div className="cover-meta"><span>Public contest report</span><span>Code4rena · {maiaReport.year}</span></div>
+        <h2 id="cover-title">{maiaReport.project}</h2>
+        <p className="cover-scope">{maiaReport.scope}</p>
+        <div className="cover-excerpt">
+          <span className="finding-ref">H-02</span>
+          <p>A bridge accounting flaw could leave later depositors’ funds frozen.</p>
+        </div>
+        <div className="cover-footer">
+          <div>
+            <p><strong>{maiaReport.total}</strong> findings</p>
+            <p>{maiaReport.high} high <span aria-hidden="true">·</span> {maiaReport.medium} medium</p>
+          </div>
+          <a href={maiaReport.href} className="report-source" data-umami-event="hero-open-report">
+            Read the report <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+    </div>
   )
 }

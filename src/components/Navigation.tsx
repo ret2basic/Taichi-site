@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Menu } from 'lucide-react'
+import { ArrowRight, Menu } from 'lucide-react'
 import BrandMark from './BrandMark'
 import DarkModeToggle from './DarkModeToggle'
 import { AUDIT_REQUEST_PATH } from '@/lib/constants'
@@ -45,8 +45,10 @@ export default function Navigation() {
         <nav aria-label="Primary navigation" className="site-menu">{links}</nav>
         <div className="masthead-actions">
           <DarkModeToggle />
-          <Link className="audit-button compact" href={AUDIT_REQUEST_PATH} data-umami-event="nav-request-audit"
-            aria-current={path === AUDIT_REQUEST_PATH ? 'page' : undefined}>Request an audit</Link>
+          <Link className="nav-contact" href={AUDIT_REQUEST_PATH} data-umami-event="nav-request-audit"
+            aria-current={path === AUDIT_REQUEST_PATH ? 'page' : undefined}>
+            Contact <ArrowRight aria-hidden="true" size={15} />
+          </Link>
           <details ref={menu} className="mobile-menu" onKeyDown={event => {
             if (event.key === 'Escape' && event.currentTarget.open) {
               event.currentTarget.open = false

@@ -88,8 +88,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       <main id="main-content">
-        <header className="hero-glow relative overflow-hidden border-b border-[var(--color-line)] pb-16 pt-36 sm:pb-20 sm:pt-44">
-          <div className="site-grid absolute inset-0 opacity-45 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <header className="relative bg-[var(--color-elevated)] border-b border-[var(--color-line)] pb-16 pt-36 sm:pb-20 sm:pt-44">
           <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center gap-3 font-mono text-[0.6rem] uppercase tracking-[0.11em] text-[var(--color-faint)]">
               <Link href="/blog" className="inline-flex items-center gap-2 transition-colors hover:text-[var(--color-ink)]">
@@ -107,7 +106,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               )}
             </div>
 
-            <h1 className="display-balance mt-7 text-[clamp(2.7rem,7vw,5.6rem)] font-extrabold leading-[0.98] text-[var(--color-ink)]">
+            <h1 className="publication-title mt-7 text-[clamp(2.7rem,7vw,5.6rem)] leading-[0.98] text-[var(--color-ink)]">
               {post.title}
             </h1>
             <p className="copy-balance mt-7 max-w-3xl text-lg leading-8 text-[var(--color-muted)] sm:text-xl">
@@ -125,7 +124,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         {post.image ? (
           <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-            <div className="relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-[1.5rem] border border-[var(--color-line)] bg-[var(--color-panel)] sm:aspect-[16/7]">
+            <div className="relative aspect-[4/3] w-full min-w-0 overflow-hidden rounded-sm border border-[var(--color-line)] bg-[var(--color-panel)] sm:aspect-[16/7]">
               <Image src={post.image} alt={post.title} fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-contain p-4 sm:p-8" />
               <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/5" />
             </div>
@@ -135,7 +134,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-start xl:gap-12">
             <article data-article-body className="min-w-0">
-              <div className="rounded-[1.5rem] border border-[var(--color-line)] bg-[var(--color-elevated)] p-5 sm:p-9 lg:p-12">
+              <div className="rounded-sm border border-[var(--color-line)] bg-[var(--color-surface)] p-5 sm:p-9 lg:p-12">
                 <MarkdownRenderer content={post.content} />
               </div>
 

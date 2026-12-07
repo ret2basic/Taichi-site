@@ -82,8 +82,7 @@ export default function SeriesPageLayout({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       <main id="main-content">
-        <section className="hero-glow relative overflow-hidden border-b border-[var(--color-line)] pb-20 pt-36 sm:pb-24 sm:pt-44">
-          <div className="site-grid absolute inset-0 opacity-45 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <section className="relative bg-[var(--color-elevated)] border-b border-[var(--color-line)] pb-20 pt-36 sm:pb-24 sm:pt-44">
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Link href="/blog" className="inline-flex items-center gap-2 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-muted)] transition-colors hover:text-[var(--color-ink)]">
               <ArrowLeft className="h-3.5 w-3.5" /> Research archive
@@ -95,7 +94,7 @@ export default function SeriesPageLayout({
                   {badgeIcon}
                   {badgeLabel}
                 </div>
-                <h1 className="display-balance mt-6 max-w-5xl text-[clamp(3.2rem,8vw,7rem)] font-extrabold leading-[0.94] text-[var(--color-ink)]">
+                <h1 className="publication-title mt-6 max-w-5xl text-[clamp(3.2rem,8vw,7rem)] leading-[0.98] text-[var(--color-ink)]">
                   {title}
                 </h1>
                 <p className="copy-balance mt-7 max-w-3xl text-lg leading-8 text-[var(--color-muted)] sm:text-xl">
@@ -103,7 +102,7 @@ export default function SeriesPageLayout({
                 </p>
               </div>
 
-              <div className="ink-card rounded-[1.5rem] border border-white/10 p-6">
+              <div className="ink-card rounded-sm border border-white/10 p-6">
                 <div className="grid grid-cols-3 gap-3 border-b border-white/10 pb-5">
                   <div>
                     <p className="text-2xl font-extrabold tracking-[-0.04em] text-white">{chapters.length}</p>

@@ -4,11 +4,11 @@ Public website and security research archive for Taichi Audit Group.
 
 ## Design principles
 
-Start from first principles and intuition. Pick a real task, such as checking a finding or requesting an audit. Identify the facts the visitor needs, follow the path they would naturally take, and try it with real content on a phone and a desktop. The vault example lets readers test the same reasoning against a deposit with a known outcome.
+Start from first principles and intuition. Pick a real task, such as checking a finding or requesting an audit. Identify the facts the visitor needs, follow the path they would naturally take, and try it with real content on a phone and a desktop. For this site, a protocol team should be able to identify the review scope, inspect a published finding and contact the researchers. The vault example lets readers test the same reasoning against a deposit with a known outcome.
 
 ## What is included
 
-- Team homepage with jade-and-titanium artwork, linked report cards, and an interactive vault accounting example
+- A published audit excerpt, links to the team’s reports, and a working vault accounting example
 - Dedicated service, selected-work, and audit-intake pages that keep the commercial journey on-domain
 - Searchable research index with category filters and shareable query parameters
 - Markdown research articles with math, syntax highlighting, stable heading anchors, table of contents, reading progress, image lightboxes, and series navigation
@@ -58,7 +58,7 @@ featured: false
 image: "/images/blog/cover.jpg"
 ```
 
-Shared links and team figures are maintained in `src/lib/constants.ts`. The homepage and work page share the per-report findings in `src/components/FindingTable.tsx`. Check figures against the [team portfolio](https://github.com/TaiChiAuditGroup/Portfolio).
+Shared links and team figures are maintained in `src/lib/constants.ts`. The homepage and work page share the per-report findings in `src/lib/reports.ts`. Check figures against the [team portfolio](https://github.com/TaiChiAuditGroup/Portfolio).
 
 ## Environment
 
