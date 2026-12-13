@@ -1,6 +1,7 @@
 'use client'
+
 import React, { useState } from 'react'
-import { Check, Link2, Twitter } from 'lucide-react'
+import { Check, Link2, Share2 } from 'lucide-react'
 import { SITE_URL } from '@/lib/site'
 
 interface ShareButtonProps {
@@ -11,33 +12,20 @@ interface ShareButtonProps {
 export default function ShareButton({ title, slug }: ShareButtonProps) {
   const [copied, setCopied] = useState(false)
 
-  const url = typeof window !== 'undefined'
-    ? `${window.location.origin}/blog/${slug}`
-    : `${SITE_URL}/blog/${slug}`
+  const url =
+    typeof window !== 'undefined' ? `${window.location.origin}/blog/${slug}` : `${SITE_URL}/blog/${slug}`
 
-  const handleShare = async () => {
-    // Try Web Share API first (mobile-friendly)
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url })
-        return
-      } catch {
-        // User cancelled or API failed — fall through to clipboard
-      }
-    }
-
-    // Fallback: copy to clipboard
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      setTimeout(() => setCopied(false), 1800)
     } catch {
-      // Last resort
-      window.prompt('Copy this link:', url)
+      window.prompt('Copy link:', url)
     }
   }
 
-  const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&via=taichiaudit`
+  const tweetUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&via=taichiaudit`
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -45,28 +33,19 @@ export default function ShareButton({ title, slug }: ShareButtonProps) {
         href={tweetUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center rounded-lg border border-[var(--color-line)] bg-[var(--color-elevated)] px-3.5 py-2 text-xs font-bold text-[var(--color-ink)] transition-colors hover:border-[var(--color-line-strong)]"
+        className="btn-secondary !min-h-[2.25rem] !px-3 !py-1.5 !text-xs"
       >
-        <Twitter className="w-4 h-4 mr-2" />
+        <Share2 className="h-3.5 w-3.5" />
         Share on X
       </a>
       <button
         type="button"
-        onClick={handleShare}
-        className="inline-flex items-center rounded-lg bg-[var(--color-ink)] px-3.5 py-2 text-xs font-bold text-[var(--color-canvas)] transition-transform hover:-translate-y-0.5"
+        onClick={handleCopy}
+        className="btn-primary !min-h-[2.25rem] !px-3 !py-1.5 !text-xs"
         aria-live="polite"
       >
-        {copied ? (
-          <>
-            <Check className="w-4 h-4 mr-2" />
-            Copied!
-          </>
-        ) : (
-          <>
-            <Link2 className="w-4 h-4 mr-2" />
-            Copy Link
-          </>
-        )}
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+        {copied ? 'Copied URL' : 'Copy Link'}
       </button>
     </div>
   )

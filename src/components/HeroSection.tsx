@@ -1,39 +1,126 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { AUDIT_REQUEST_PATH } from '@/lib/constants'
-import { maiaReport } from '@/lib/reports'
+import { AUDIT_REQUEST_PATH, ECOSYSTEMS, STATS } from '@/lib/constants'
+import { directEngagements, firstPlaceWins } from '@/lib/reports'
 
 export default function HeroSection() {
+  const featuredWins = firstPlaceWins.slice(0, 3)
+  const featuredDirect = directEngagements.slice(0, 2)
+
   return (
-    <div id="home" className="audit-width practice-intro">
-      <header className="practice-copy">
-        <h1>Security audits<br /><em>for protocols.</em></h1>
-        <p>We review smart contracts for DeFi protocols, bridges and wallets. At least two researchers examine the code and check the fixes with your engineers.</p>
-        <div className="action-row">
-          <Link href={AUDIT_REQUEST_PATH} className="audit-button" data-umami-event="hero-request-audit">
-            Request an audit <ArrowRight aria-hidden="true" size={17} />
-          </Link>
-          <Link href="/services" className="audit-link">What a review includes</Link>
-        </div>
-      </header>
-      <article className="report-cover" aria-labelledby="cover-title">
-        <div className="cover-meta"><span>Public contest report</span><span>Code4rena · {maiaReport.year}</span></div>
-        <h2 id="cover-title">{maiaReport.project}</h2>
-        <p className="cover-scope">{maiaReport.scope}</p>
-        <div className="cover-excerpt">
-          <span className="finding-ref">H-02</span>
-          <p>A bridge accounting flaw could leave later depositors’ funds frozen.</p>
-        </div>
-        <div className="cover-footer">
-          <div>
-            <p><strong>{maiaReport.total}</strong> findings</p>
-            <p>{maiaReport.high} high <span aria-hidden="true">·</span> {maiaReport.medium} medium</p>
+    <section id="home" className="hero-frame">
+      <div className="taichi-sheet hero-grid">
+        <div>
+          <div className="kicker">Independent Protocol Security · Est. DeFiHackLabs</div>
+          <h1 className="hero-headline">
+            Security audits anchored in{' '}
+            <span className="serif-accent font-normal text-[var(--color-accent)]">source-level invariants.</span>
+          </h1>
+          <p className="hero-summary">
+            At least two senior researchers independently model your asset accounting, authorization boundaries, and
+            cross-contract state transitions — from frozen review commit through fix verification.
+          </p>
+
+          <div className="hero-actions">
+            <Link href={AUDIT_REQUEST_PATH} className="btn-primary" data-umami-event="hero-request-audit">
+              Request an Audit <ArrowRight aria-hidden="true" size={16} />
+            </Link>
+            <Link href="/work" className="btn-secondary">
+              Inspect Public Work
+            </Link>
           </div>
-          <a href={maiaReport.href} className="report-source" data-umami-event="hero-open-report">
-            Read the report <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+
+          <div className="stack-strip">
+            <div className="stack-strip-label">Multi-VM Audit Coverage</div>
+            <ul className="stack-tags">
+              {ECOSYSTEMS.map((eco) => (
+                <li key={eco.name}>{eco.name}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </article>
-    </div>
+
+        <aside className="dossier-card" aria-label="Verified practice dossier">
+          <div className="dossier-topbar">
+            <span>Verified Practice Ledger</span>
+            <span>Direct + Competitive</span>
+          </div>
+
+          <div className="dossier-metrics">
+            <div className="dossier-metric">
+              <strong>{STATS.competitions}</strong>
+              <span>Audits &amp; Contests</span>
+            </div>
+            <div className="dossier-metric">
+              <strong>{STATS.firstPlaceWins}</strong>
+              <span>1st-Place Wins</span>
+            </div>
+            <div className="dossier-metric">
+              <strong>{STATS.contestTop3}</strong>
+              <span>Top-3 Podiums</span>
+            </div>
+            <div className="dossier-metric">
+              <strong>{STATS.reviewersPerScope}</strong>
+              <span>Reviewers / Scope</span>
+            </div>
+          </div>
+
+          <ul className="dossier-list">
+            {featuredDirect.map((eng) => (
+              <li key={eng.project} className="dossier-row">
+                <div>
+                  {eng.href ? (
+                    <a
+                      href={eng.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="dossier-proj inline-flex items-center gap-1 hover:text-[var(--color-accent)]"
+                    >
+                      {eng.project} <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="dossier-proj">{eng.project}</span>
+                  )}
+                  <span className="dossier-sub">
+                    Direct Audit · {eng.ecosystem} · {eng.scope}
+                  </span>
+                </div>
+                <span className="badge-vermilion">
+                  {eng.high}H · {eng.medium}M
+                </span>
+              </li>
+            ))}
+
+            {featuredWins.map((win) => (
+              <li key={win.project} className="dossier-row">
+                <div>
+                  <a
+                    href={win.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="dossier-proj inline-flex items-center gap-1 hover:text-[var(--color-accent)]"
+                  >
+                    {win.project} <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                  <span className="dossier-sub">
+                    {win.platform} · {win.scope}
+                  </span>
+                </div>
+                <span className="badge-jade">{win.placement} Finish</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="dossier-foot">
+            <span className="font-mono text-xs text-[var(--color-faint)]">
+              Response window: {STATS.responseWindow}
+            </span>
+            <Link href="/work" className="inline-action text-xs">
+              Full track record <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </section>
   )
 }

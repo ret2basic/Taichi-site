@@ -1,39 +1,51 @@
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import React from 'react'
-import { Manrope, Fira_Code, STIX_Two_Text } from 'next/font/google'
+import { Plus_Jakarta_Sans, Newsreader, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import './audit.css'
 import { DarkModeProvider } from '../lib/DarkModeContext'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-manrope',
+  variable: '--font-sans',
 })
 
-const stix = STIX_Two_Text({
+const newsreader = Newsreader({
   subsets: ['latin'],
   style: ['normal', 'italic'],
   display: 'swap',
-  variable: '--font-stix',
+  variable: '--font-serif',
 })
 
-const firaCode = Fira_Code({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-fira-code',
+  variable: '--font-mono',
 })
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Smart Contract Security Audits & Research — Taichi Audit Group',
+    default: 'Taichi Audit Group — Multi-VM Smart Contract Audits & Protocol Research',
     template: '%s — Taichi Audit Group',
   },
   description: SITE_DESCRIPTION,
-  keywords: ['DeFi', 'audit', 'security', 'smart contracts', 'Solidity', 'Move', 'Solana', 'CosmWasm', 'Cairo', 'ZK', 'exchange security', 'wallet security', 'web3'],
+  keywords: [
+    'Smart contract audit',
+    'DeFi security',
+    'Solidity audit',
+    'Move audit',
+    'Aptos security',
+    'Sui security',
+    'Solana audit',
+    'CosmWasm audit',
+    'Rust client audit',
+    'ZK circuit audit',
+    'Taichi Audit Group',
+  ],
   authors: [{ name: 'Taichi Audit Group' }],
   creator: 'Taichi Audit Group',
   publisher: 'Taichi Audit Group',
@@ -51,16 +63,16 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
+    title: 'Taichi Audit Group — Multi-VM Smart Contract Audits & Protocol Research',
     description: SITE_DESCRIPTION,
-    url: 'https://taichiaudit.com',
-    siteName: 'Taichi Audit Group',
+    url: SITE_URL,
+    siteName: SITE_NAME,
     images: [
       {
-        url: '/og-image.jpg',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Taichi Audit Group Logo',
+        alt: 'Taichi Audit Group — Multi-VM Protocol Security & Source-Level Research',
       },
     ],
     locale: 'en_US',
@@ -68,11 +80,11 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Smart Contract Security Audits & Research — Taichi Audit Group',
+    title: 'Taichi Audit Group — Multi-VM Smart Contract Audits & Protocol Research',
     description: SITE_DESCRIPTION,
-    images: ['/og-image.jpg'],
-    site: '@TaichiAudit',
-    creator: '@TaichiAudit',
+    images: ['/og-image.png'],
+    site: '@taichiaudit',
+    creator: '@taichiaudit',
   },
   robots: {
     index: true,
@@ -96,8 +108,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fcfcfa' },
-    { media: '(prefers-color-scheme: dark)', color: '#181c26' },
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0e11' },
   ],
 }
 
@@ -114,15 +126,17 @@ export default function RootLayout({
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/taichi_logo.jpg`,
+    logo: `${SITE_URL}/og-image.png`,
     email: 'contact@taichiaudit.com',
-    sameAs: [
-      'https://github.com/TaiChiAuditGroup',
-      'https://x.com/taichiaudit',
-    ],
+    founder: {
+      '@type': 'Person',
+      name: 'ret2basic.eth',
+      url: 'https://ret2basic.me/',
+    },
+    knowsAbout: ['EVM', 'Solidity', 'Move', 'Aptos', 'Sui', 'Solana', 'CosmWasm', 'Rust', 'Zero-Knowledge Proofs'],
+    sameAs: ['https://github.com/TaiChiAuditGroup', 'https://x.com/taichiaudit'],
   }
 
-  // Inline script to prevent dark mode FOUC — runs before any paint
   const themeScript = `
     (function() {
       try {
@@ -136,27 +150,26 @@ export default function RootLayout({
   `
 
   return (
-    <html lang="en" className={`scroll-smooth ${manrope.variable} ${stix.variable} ${firaCode.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`scroll-smooth ${jakarta.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {umamiWebsiteId && umamiScriptSrc ? (
-          <Script
-            async
-            defer
-            src={umamiScriptSrc}
-            data-website-id={umamiWebsiteId}
-          />
+          <Script async defer src={umamiScriptSrc} data-website-id={umamiWebsiteId} />
         ) : null}
       </head>
       <body className="font-sans antialiased">
-        <a href="#main-content" className="skip-link">Skip to content</a>
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }}
         />
-        <DarkModeProvider>
-          {children}
-        </DarkModeProvider>
+        <DarkModeProvider>{children}</DarkModeProvider>
       </body>
     </html>
   )

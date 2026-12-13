@@ -11,6 +11,7 @@ import { AUDIT_REQUEST_PATH } from '@/lib/constants'
 const pages = [
   { name: 'Work', href: '/work' },
   { name: 'Services', href: '/services' },
+  { name: 'Team', href: '/#team' },
   { name: 'Research', href: '/blog' },
   { name: 'About', href: '/about' },
 ]
@@ -24,39 +25,70 @@ export default function Navigation() {
     if (!details) return
     details.open = false
     const closeOutside = (event: PointerEvent) => {
-      if (details.open && event.target instanceof Node && !details.contains(event.target)) details.open = false
+      if (details.open && event.target instanceof Node && !details.contains(event.target)) {
+        details.open = false
+      }
     }
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [path])
 
   const links = pages.map(({ name, href }) => {
-    const active = path === href || path.startsWith(href + '/') ||
+    const active =
+      path === href ||
+      path.startsWith(href + '/') ||
       (href === '/blog' && ['/solana-security', '/morpho'].includes(path))
-    return <Link key={href} href={href} aria-current={active ? 'page' : undefined}>{name}</Link>
+    return (
+      <Link key={href} href={href} aria-current={active ? 'page' : undefined}>
+        {name}
+      </Link>
+    )
   })
 
   return (
     <header className="site-masthead">
-      <div className="audit-width masthead-inner">
+      <div className="taichi-sheet masthead-inner">
         <Link href="/" className="site-wordmark" aria-label="Taichi Audit Group, home">
-          <BrandMark className="h-9 w-9" /><span>Taichi Audit</span>
+          <BrandMark className="h-7 w-7" />
+          <span>Taichi Audit</span>
+          <span className="wordmark-sub">Protocol Security</span>
         </Link>
-        <nav aria-label="Primary navigation" className="site-menu">{links}</nav>
+
+        <nav aria-label="Primary navigation" className="site-menu">
+          {links}
+        </nav>
+
         <div className="masthead-actions">
           <DarkModeToggle />
-          <Link className="nav-contact" href={AUDIT_REQUEST_PATH} data-umami-event="nav-request-audit"
-            aria-current={path === AUDIT_REQUEST_PATH ? 'page' : undefined}>
-            Contact <ArrowRight aria-hidden="true" size={15} />
+          <Link
+            className="btn-primary btn-nav"
+            href={AUDIT_REQUEST_PATH}
+            data-umami-event="nav-request-audit"
+            aria-current={path === AUDIT_REQUEST_PATH ? 'page' : undefined}
+          >
+            Request Audit <ArrowRight aria-hidden="true" size={14} />
           </Link>
-          <details ref={menu} className="mobile-menu" onKeyDown={event => {
-            if (event.key === 'Escape' && event.currentTarget.open) {
-              event.currentTarget.open = false
-              event.currentTarget.querySelector('summary')?.focus()
-            }
-          }}>
-            <summary aria-label="Navigation menu"><Menu size={22} aria-hidden="true" /></summary>
-            <nav aria-label="Mobile navigation" onClick={() => { if (menu.current) menu.current.open = false }}>{links}</nav>
+          <details
+            ref={menu}
+            className="mobile-menu"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false
+                event.currentTarget.querySelector('summary')?.focus()
+              }
+            }}
+          >
+            <summary aria-label="Navigation menu">
+              <Menu size={19} aria-hidden="true" />
+            </summary>
+            <nav
+              aria-label="Mobile navigation"
+              onClick={() => {
+                if (menu.current) menu.current.open = false
+              }}
+            >
+              {links}
+            </nav>
           </details>
         </div>
       </div>

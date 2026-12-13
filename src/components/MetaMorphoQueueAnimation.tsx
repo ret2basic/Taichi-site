@@ -140,7 +140,7 @@ const steps: Step[] = [
 
 function Badge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-[var(--color-line)] bg-[var(--color-elevated)] px-2 py-0.5 text-xs font-medium text-[var(--color-muted)]">
+    <span className="badge-neutral">
       {label}
     </span>
   )
@@ -177,7 +177,7 @@ export default function MetaMorphoQueueAnimation() {
   const reset = () => setStepIndex(0)
 
   return (
-    <div className="my-8 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-4 sm:p-6">
+    <div className="my-8 rounded-[2px] border border-[var(--color-ink)] bg-[var(--color-surface)] p-4 sm:p-6">
       <div className="mb-6 flex flex-col gap-2">
           <div className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-[var(--color-accent)]">
           MetaMorpho updateWithdrawQueue walkthrough

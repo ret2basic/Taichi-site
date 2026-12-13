@@ -18,7 +18,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 
-DEPLOY_HOST="${DEPLOY_HOST:-185.200.66.124}"
+DEPLOY_HOST="${DEPLOY_HOST:-149.62.44.202}"
 DEPLOY_USER="${DEPLOY_USER:-root}"
 DEPLOY_PATH="${DEPLOY_PATH:-/root/Taichi-site}"
 SSH_KEY_PATH="${SSH_KEY_PATH:-}"

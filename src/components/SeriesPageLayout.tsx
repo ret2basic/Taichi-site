@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Calendar, Clock, Rss, Sparkles } from 'lucide-react'
-import Navigation from '@/components/Navigation'
-import Footer from '@/components/Footer'
+import { ArrowLeft, ArrowRight, Rss } from 'lucide-react'
+import PageShell from '@/components/PageShell'
+import ContactSection from '@/components/ContactSection'
 import { formatDate } from '@/lib/utils'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
@@ -14,23 +14,17 @@ export interface SeriesChapter {
   partNumber: number
 }
 
-export interface UpcomingSeries {
-  title: string
-  status: string
-  description: string
-}
-
 export interface SeriesPageProps {
-  badgeIcon: React.ReactNode
+  badgeIcon?: React.ReactNode
   badgeLabel: string
   title: string
   seriesPath: string
   subtitle: string
-  heroGradient: string
+  heroGradient?: string
   chapters: SeriesChapter[]
   chaptersHeading: string
   emptyText: string
-  bottomSection?: React.ReactNode
+  focusAreas?: Array<{ title: string; description: string }>
 }
 
 function readingMinutes(value: string): number {
@@ -40,7 +34,6 @@ function readingMinutes(value: string): number {
 }
 
 export default function SeriesPageLayout({
-  badgeIcon,
   badgeLabel,
   title,
   seriesPath,
@@ -48,7 +41,7 @@ export default function SeriesPageLayout({
   chapters,
   chaptersHeading,
   emptyText,
-  bottomSection,
+  focusAreas = [],
 }: SeriesPageProps) {
   const latest = chapters.reduce<string | null>((current, chapter) => {
     if (!current) return chapter.date
@@ -77,112 +70,134 @@ export default function SeriesPageLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-ink)]">
-      <Navigation />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+    <PageShell>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
 
-      <main id="main-content">
-        <section className="relative bg-[var(--color-elevated)] border-b border-[var(--color-line)] pb-20 pt-36 sm:pb-24 sm:pt-44">
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Link href="/blog" className="inline-flex items-center gap-2 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-muted)] transition-colors hover:text-[var(--color-ink)]">
-              <ArrowLeft className="h-3.5 w-3.5" /> Research archive
+      <section className="hero-frame">
+        <div className="taichi-sheet hero-grid">
+          <div>
+            <Link
+              href="/blog"
+              className="mb-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-muted)] no-underline hover:text-[var(--color-accent)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Research Archive
             </Link>
+            <div>
+              <div className="kicker">{badgeLabel}</div>
+            </div>
+            <h1 className="hero-headline !text-[clamp(2.4rem,4.6vw,4.1rem)]">{title}</h1>
+            <p className="hero-summary">{subtitle}</p>
+          </div>
 
-            <div className="mt-10 grid items-end gap-12 lg:grid-cols-[1fr_22rem] lg:gap-20">
-              <div>
-                <div className="inline-flex items-center gap-2 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-accent)]">
-                  {badgeIcon}
-                  {badgeLabel}
-                </div>
-                <h1 className="publication-title mt-6 max-w-5xl text-[clamp(3.2rem,8vw,7rem)] leading-[0.98] text-[var(--color-ink)]">
-                  {title}
-                </h1>
-                <p className="copy-balance mt-7 max-w-3xl text-lg leading-8 text-[var(--color-muted)] sm:text-xl">
-                  {subtitle}
-                </p>
+          <aside className="dossier-card" aria-label="Series overview">
+            <div className="dossier-topbar">
+              <span>Monograph Index</span>
+              <span>Peer-Reviewed</span>
+            </div>
+
+            <div className="grid grid-cols-3 border-b border-[var(--color-line)] bg-[var(--color-surface)]">
+              <div className="dossier-metric">
+                <strong>{chapters.length}</strong>
+                <span>Chapters</span>
               </div>
+              <div className="dossier-metric">
+                <strong>{totalMinutes}m</strong>
+                <span>Reading Time</span>
+              </div>
+              <div className="dossier-metric">
+                <strong>{latest ? new Date(latest).getUTCFullYear() : '—'}</strong>
+                <span>Published</span>
+              </div>
+            </div>
 
-              <div className="ink-card rounded-sm border border-white/10 p-6">
-                <div className="grid grid-cols-3 gap-3 border-b border-white/10 pb-5">
+            <div className="flex flex-1 flex-col justify-center gap-3 p-5">
+              <Link href={startHref} className="btn-primary !w-full">
+                Begin with Part 1 <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <a href="/feed.xml" className="btn-secondary !w-full font-mono !text-xs">
+                <Rss size={13} aria-hidden="true" /> Follow via RSS
+              </a>
+            </div>
+
+            {latest ? (
+              <div className="dossier-foot font-mono text-xs text-[var(--color-faint)]">
+                <span>Latest chapter: {formatDate(latest)}</span>
+              </div>
+            ) : null}
+          </aside>
+        </div>
+      </section>
+
+      <section id="chapters" className="studio-section">
+        <div className="taichi-sheet rail-layout">
+          <div className="rail-head">
+            <div className="kicker">Reading Order</div>
+            <h2>{chaptersHeading}</h2>
+            <p>Each chapter builds directly on the state model and invariants established in the preceding part.</p>
+          </div>
+
+          {chapters.length === 0 ? (
+            <div className="border border-[var(--color-line)] bg-[var(--color-surface)] p-8 text-sm text-[var(--color-muted)]">
+              {emptyText}
+            </div>
+          ) : (
+            <ol className="m-0 list-none border border-[var(--color-line)] bg-[var(--color-surface)] p-0">
+              {chapters.map((chapter, idx) => (
+                <li key={chapter.slug} className={idx > 0 ? 'border-t border-[var(--color-line)]' : undefined}>
+                  <Link
+                    href={`/blog/${chapter.slug}`}
+                    className="group grid gap-4 p-5 no-underline transition-colors hover:bg-[var(--color-canvas)] sm:grid-cols-[3.5rem_1fr_auto] sm:items-center sm:p-6"
+                  >
+                    <span className="font-mono text-sm font-bold text-[var(--color-accent)]">
+                      {Number.isFinite(chapter.partNumber) && chapter.partNumber !== Number.MAX_SAFE_INTEGER
+                        ? `0${chapter.partNumber}`.slice(-2)
+                        : '—'}
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-bold tracking-tight text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                        {chapter.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-muted)]">{chapter.excerpt}</p>
+                    </div>
+                    <div className="font-mono text-xs text-[var(--color-faint)] sm:text-right">
+                      <div>{chapter.readTime}</div>
+                      <div className="mt-1">{formatDate(chapter.date)}</div>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </section>
+
+      {focusAreas.length > 0 ? (
+        <section className="studio-section alt-surface">
+          <div className="taichi-sheet rail-layout">
+            <div className="rail-head">
+              <div className="kicker">Audit Lenses</div>
+              <h2>What this series trains you to verify.</h2>
+            </div>
+
+            <div className={focusAreas.length === 3 ? 'architectural-grid-3' : 'architectural-grid-2'}>
+              {focusAreas.map((area, idx) => (
+                <div key={area.title} className="grid-cell">
                   <div>
-                    <p className="text-2xl font-extrabold tracking-[-0.04em] text-white">{chapters.length}</p>
-                    <p className="mt-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/60">Parts</p>
-                  </div>
-                  <div className="border-l border-white/10 pl-4">
-                    <p className="text-2xl font-extrabold tracking-[-0.04em] text-white">{totalMinutes}</p>
-                    <p className="mt-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/60">Minutes</p>
-                  </div>
-                  <div className="border-l border-white/10 pl-4">
-                    <p className="text-2xl font-extrabold tracking-[-0.04em] text-white">{latest ? new Date(latest).getUTCFullYear() : '—'}</p>
-                    <p className="mt-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/60">Updated</p>
+                    <span className="cell-index">LENS 0{idx + 1}</span>
+                    <h3>{area.title}</h3>
+                    <p>{area.description}</p>
                   </div>
                 </div>
-                <Link href={startHref} className="group mt-5 flex items-center justify-between rounded-xl bg-[var(--color-accent)] px-4 py-3.5 text-sm font-extrabold text-[var(--color-accent-ink)]">
-                  Start with Part 1
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <a href="/feed.xml" className="mt-3 flex items-center justify-center gap-2 py-2 text-xs font-bold text-white/60 transition-colors hover:text-white">
-                  <Rss className="h-3.5 w-3.5" /> Follow via RSS
-                </a>
-              </div>
+              ))}
             </div>
           </div>
         </section>
+      ) : null}
 
-        <section id="chapters" className="bg-[var(--color-surface)] py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="eyebrow">Reading order</div>
-                <h2 className="display-balance mt-5 text-4xl font-extrabold text-[var(--color-ink)] sm:text-5xl">{chaptersHeading}</h2>
-              </div>
-              {latest ? (
-                <span className="inline-flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.08em] text-[var(--color-muted)]">
-                  <Sparkles className="h-4 w-4 text-[var(--color-accent)]" /> Latest update {formatDate(latest)}
-                </span>
-              ) : null}
-            </div>
-
-            {chapters.length === 0 ? (
-              <div className="mt-10 rounded-2xl border border-dashed border-[var(--color-line-strong)] p-10 text-center text-sm text-[var(--color-muted)]">{emptyText}</div>
-            ) : (
-              <ol className="mt-12 border-t border-[var(--color-line)]">
-                {chapters.map((chapter) => (
-                  <li key={chapter.slug}>
-                    <Link href={`/blog/${chapter.slug}`} className="group grid gap-5 border-b border-[var(--color-line)] py-7 transition-colors hover:bg-[var(--color-canvas)] sm:grid-cols-[5rem_1fr_auto] sm:items-center sm:px-4 sm:py-8">
-                      <span className="font-mono text-sm font-semibold text-[var(--color-accent)]">
-                        {Number.isFinite(chapter.partNumber) && chapter.partNumber !== Number.MAX_SAFE_INTEGER
-                          ? `0${chapter.partNumber}`.slice(-2)
-                          : '—'}
-                      </span>
-                      <div>
-                        <h3 className="text-xl font-extrabold leading-tight tracking-[-0.035em] text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-accent)] sm:text-2xl">{chapter.title}</h3>
-                        <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--color-muted)]">{chapter.excerpt}</p>
-                        <div className="mt-4 flex items-center gap-4 text-[0.7rem] text-[var(--color-faint)] sm:hidden">
-                          <time dateTime={chapter.date}>{formatDate(chapter.date)}</time>
-                          <span>{chapter.readTime}</span>
-                        </div>
-                      </div>
-                      <div className="hidden min-w-[7rem] text-right sm:block">
-                        <p className="inline-flex items-center gap-1.5 text-xs text-[var(--color-muted)]"><Clock className="h-3.5 w-3.5" />{chapter.readTime}</p>
-                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-[var(--color-faint)]"><Calendar className="h-3.5 w-3.5" />{formatDate(chapter.date)}</p>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </section>
-
-        {bottomSection ? (
-          <section className="bg-[var(--color-canvas)] py-20 sm:py-24">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{bottomSection}</div>
-          </section>
-        ) : null}
-      </main>
-
-      <Footer />
-    </div>
+      <ContactSection />
+    </PageShell>
   )
 }

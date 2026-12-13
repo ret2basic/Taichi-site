@@ -10,11 +10,6 @@ interface ZoomableImageProps {
   className?: string
 }
 
-/**
- * The base image is intentionally rendered in the initial HTML. This keeps
- * research figures readable without JavaScript and discoverable by crawlers;
- * the client component only adds the optional lightbox interaction.
- */
 export default function ZoomableImage({ src, alt, title, className = '' }: ZoomableImageProps) {
   const [isZoomed, setIsZoomed] = useState(false)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -46,15 +41,14 @@ export default function ZoomableImage({ src, alt, title, className = '' }: Zooma
 
   return (
     <>
-      <figure className={`my-8 ${className}`}>
+      <figure className={`my-7 ${className}`}>
         <button
           ref={triggerRef}
           type="button"
-          className="group relative mx-auto block max-w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--color-line)] bg-[var(--color-surface)]"
+          className="group relative mx-auto block max-w-full cursor-zoom-in overflow-hidden rounded-[2px] border border-[var(--color-line)] bg-[var(--color-surface)] p-1"
           onClick={() => setIsZoomed(true)}
           aria-label={`Open image${alt ? `: ${alt}` : ''}`}
         >
-          {/* A native image preserves its real aspect ratio and is present during SSR. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
@@ -62,15 +56,15 @@ export default function ZoomableImage({ src, alt, title, className = '' }: Zooma
             title={title}
             loading="lazy"
             decoding="async"
-            className="block max-h-[680px] max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+            className="block max-h-[640px] max-w-full object-contain"
           />
-          <span className="absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center border border-white/20 bg-black/75 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
             <ZoomIn className="h-4 w-4" />
           </span>
         </button>
 
         {alt ? (
-          <figcaption className="mx-auto mt-3 max-w-3xl text-center text-xs leading-5 text-[var(--color-faint)]">
+          <figcaption className="mx-auto mt-2.5 max-w-3xl text-center font-mono text-xs leading-5 text-[var(--color-faint)]">
             {alt}
           </figcaption>
         ) : null}
@@ -90,7 +84,7 @@ export default function ZoomableImage({ src, alt, title, className = '' }: Zooma
             ref={closeButtonRef}
             type="button"
             onClick={() => setIsZoomed(false)}
-            className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+            className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20"
             aria-label="Close expanded image"
           >
             <X className="h-5 w-5" />
@@ -98,7 +92,7 @@ export default function ZoomableImage({ src, alt, title, className = '' }: Zooma
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
-          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-white/70">
+          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 border border-white/15 bg-black/75 px-3.5 py-1.5 font-mono text-[0.68rem] uppercase tracking-wider text-white/75">
             Escape or click outside to close
           </p>
         </div>
