@@ -10,7 +10,7 @@ export default function TeamSection({ showDeFiHackLabsLink = true }: { showDeFiH
           <h2 id="team-title">Two co-founders on the keyboard.</h2>
           <p>
             No sales middlemen or junior hand-offs. Every engagement is led directly by our co-founders — bringing
-            170+ protocol reviews and over 900 high-impact findings across EVM, Solana, Move, Rust, Canton, and ZK.
+            160+ protocol reviews, 900+ Critical–Medium findings, and 35 confirmed bounties &amp; security advisories.
           </p>
           {showDeFiHackLabsLink ? (
             <a href={DEFIHACKLABS_URL} target="_blank" rel="noopener noreferrer" className="inline-action">

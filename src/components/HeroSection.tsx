@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { AUDIT_REQUEST_PATH, ECOSYSTEMS, STATS } from '@/lib/constants'
-import { directEngagements, firstPlaceWins } from '@/lib/reports'
+import { contestPodiums, directEngagements } from '@/lib/reports'
 
 export default function HeroSection() {
-  const featuredWins = firstPlaceWins.slice(0, 3)
-  const featuredDirect = directEngagements.slice(0, 2)
+  const featuredDirect = directEngagements.slice(0, 3)
+  const featuredWins = contestPodiums.slice(0, 2)
 
   return (
     <section id="home" className="hero-frame">
@@ -17,8 +17,9 @@ export default function HeroSection() {
             <span className="serif-accent font-normal text-[var(--color-accent)]">source-level invariants.</span>
           </h1>
           <p className="hero-summary">
-            At least two senior researchers independently model your asset accounting, authorization boundaries, and
-            cross-contract state transitions — from frozen review commit through fix verification.
+            Co-founded by <strong>ret2basic.eth</strong> and <strong>JesJupyter</strong>. Both principals review your
+            asset accounting, authorization boundaries, and cross-runtime state transitions — from frozen commit through
+            fix verification.
           </p>
 
           <div className="hero-actions">
@@ -26,7 +27,7 @@ export default function HeroSection() {
               Request an Audit <ArrowRight aria-hidden="true" size={16} />
             </Link>
             <Link href="/work" className="btn-secondary">
-              Inspect Public Work
+              Inspect Verified Record
             </Link>
           </div>
 
@@ -42,26 +43,26 @@ export default function HeroSection() {
 
         <aside className="dossier-card" aria-label="Verified practice dossier">
           <div className="dossier-topbar">
-            <span>Verified Practice Ledger</span>
-            <span>Direct + Competitive</span>
+            <span>Co-Founders’ Combined Record</span>
+            <span>ret2basic · JesJupyter</span>
           </div>
 
           <div className="dossier-metrics">
             <div className="dossier-metric">
-              <strong>{STATS.competitions}</strong>
+              <strong>{STATS.engagements}</strong>
               <span>Audits &amp; Contests</span>
+            </div>
+            <div className="dossier-metric">
+              <strong>{STATS.highImpactFindings}</strong>
+              <span>Crit–Med Findings</span>
             </div>
             <div className="dossier-metric">
               <strong>{STATS.firstPlaceWins}</strong>
               <span>1st-Place Wins</span>
             </div>
             <div className="dossier-metric">
-              <strong>{STATS.contestTop3}</strong>
-              <span>Top-3 Podiums</span>
-            </div>
-            <div className="dossier-metric">
-              <strong>{STATS.reviewersPerScope}</strong>
-              <span>Reviewers / Scope</span>
+              <strong>{STATS.bountiesAndAdvisories}</strong>
+              <span>Bounties &amp; GHSAs</span>
             </div>
           </div>
 
@@ -82,12 +83,10 @@ export default function HeroSection() {
                     <span className="dossier-proj">{eng.project}</span>
                   )}
                   <span className="dossier-sub">
-                    Direct Audit · {eng.ecosystem} · {eng.scope}
+                    Taichi Audit · {eng.ecosystem} · {eng.scope}
                   </span>
                 </div>
-                <span className="badge-vermilion">
-                  {eng.high}H · {eng.medium}M
-                </span>
+                <span className="badge-vermilion">{eng.findingsSummary}</span>
               </li>
             ))}
 
@@ -103,7 +102,7 @@ export default function HeroSection() {
                     {win.project} <ArrowUpRight size={13} aria-hidden="true" />
                   </a>
                   <span className="dossier-sub">
-                    {win.platform} · {win.scope}
+                    {win.platform} · {win.ecosystem} · {win.researcher}
                   </span>
                 </div>
                 <span className="badge-jade">{win.placement} Finish</span>

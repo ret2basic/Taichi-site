@@ -1,12 +1,12 @@
 import { ArrowUpRight } from 'lucide-react'
-import { COFOUNDER_URL, FOUNDER_URL, PORTFOLIO_URL, STATS } from '@/lib/constants'
+import { COFOUNDER_URL, FOUNDER_URL, STATS } from '@/lib/constants'
 
 export default function StatsSection() {
   const metrics = [
-    { value: STATS.competitions, label: 'Client & Competitive Reviews' },
-    { value: STATS.firstPlaceWins, label: 'First-Place Finishes' },
-    { value: STATS.contestTop3, label: 'Top-3 Podium Finishes' },
-    { value: STATS.reviewersPerScope, label: 'Senior Researchers / Scope' },
+    { value: STATS.engagements, label: 'Combined Audits & Contests' },
+    { value: STATS.highImpactFindings, label: 'Recorded Crit–Med Findings' },
+    { value: STATS.firstPlaceWins, label: 'First-Place Finishes (21+ Top 3)' },
+    { value: STATS.bountiesAndAdvisories, label: 'Bounties & Security Advisories' },
   ]
 
   return (
@@ -23,16 +23,16 @@ export default function StatsSection() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-          <span>Public reports and contest proofs are archived on GitHub; individual multi-VM records are maintained on the founder’s ledger.</span>
+          <span>
+            All engagement counts, competition placements, and advisories derive directly from the two co-founders’
+            verified ledgers.
+          </span>
           <div className="flex flex-wrap gap-4">
-            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer" className="inline-action text-xs">
-              GitHub Portfolio <ArrowUpRight size={13} aria-hidden="true" />
-            </a>
             <a href={`${FOUNDER_URL}audits.html`} target="_blank" rel="noopener noreferrer" className="inline-action text-xs">
-              ret2basic.eth Archive <ArrowUpRight size={13} aria-hidden="true" />
+              ret2basic.eth Ledger (77 Audits) <ArrowUpRight size={13} aria-hidden="true" />
             </a>
             <a href={`${COFOUNDER_URL}portfolio/`} target="_blank" rel="noopener noreferrer" className="inline-action text-xs">
-              JesJupyter Portfolio <ArrowUpRight size={13} aria-hidden="true" />
+              JesJupyter Ledger (99+ Audits) <ArrowUpRight size={13} aria-hidden="true" />
             </a>
           </div>
         </div>

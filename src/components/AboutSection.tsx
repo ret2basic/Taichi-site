@@ -72,7 +72,7 @@ export default function AboutSection() {
               <div>
                 <span className="cell-index">01 · TRACK RECORD</span>
                 <h3 className="group-hover:text-[var(--color-accent)]">Client Audits &amp; Contest Wins</h3>
-                <p>Direct protocol engagements, 14 first-place arena finishes, and linked finding dossiers.</p>
+                <p>4 direct Taichi reviews, 160+ combined principal engagements, 11 first-place finishes, and 35 bounties &amp; advisories.</p>
               </div>
               <span className="mt-5 inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--color-accent)]">
                 Open record <ArrowRight size={13} aria-hidden="true" />

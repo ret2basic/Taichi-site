@@ -62,7 +62,7 @@ export default function Footer() {
               X / @taichiaudit ↗
             </a>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-              GitHub Portfolio ↗
+              GitHub ↗
             </a>
             <a href={FOUNDER_URL} target="_blank" rel="noopener noreferrer">
               ret2basic.eth (ret2basic.me) ↗
