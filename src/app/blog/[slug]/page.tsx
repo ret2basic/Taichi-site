@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   }
 
   const url = `/blog/${post.slug}`
-  const imageUrl = post.image || '/og-image.png'
+  const imageUrl = post.image || '/og-image.jpg'
 
   return {
     title: post.title,
@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
     mainEntityOfPage: articleUrl,
-    image: `${SITE_URL}${post.image || '/og-image.png'}`,
+    image: `${SITE_URL}${post.image || '/og-image.jpg'}`,
     author: { '@type': 'Person', name: post.author },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     articleSection: post.category,

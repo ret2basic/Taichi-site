@@ -49,7 +49,7 @@ export default function Navigation() {
     <header className="site-masthead">
       <div className="taichi-sheet masthead-inner">
         <Link href="/" className="site-wordmark" aria-label="Taichi Audit Group, home">
-          <BrandMark className="h-7 w-7" />
+          <BrandMark className="h-8 w-8" />
           <span>Taichi Audit</span>
           <span className="wordmark-sub">Protocol Security</span>
         </Link>

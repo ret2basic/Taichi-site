@@ -69,10 +69,10 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Taichi Audit Group — Multi-VM Protocol Security & Source-Level Research',
+        alt: 'Taichi Audit Group Logo',
       },
     ],
     locale: 'en_US',
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Taichi Audit Group — Multi-VM Smart Contract Audits & Protocol Research',
     description: SITE_DESCRIPTION,
-    images: ['/og-image.png'],
+    images: ['/og-image.jpg'],
     site: '@taichiaudit',
     creator: '@taichiaudit',
   },
@@ -126,7 +126,7 @@ export default function RootLayout({
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/og-image.png`,
+    logo: `${SITE_URL}/taichi_logo.jpg`,
     email: 'contact@taichiaudit.com',
     founder: {
       '@type': 'Person',

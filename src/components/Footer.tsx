@@ -18,7 +18,7 @@ export default function Footer() {
       <div className="taichi-sheet footer-grid">
         <div>
           <Link href="/" className="site-wordmark">
-            <BrandMark className="h-7 w-7" />
+            <BrandMark className="h-8 w-8" />
             <span>Taichi Audit Group</span>
           </Link>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-[var(--color-muted)]">
