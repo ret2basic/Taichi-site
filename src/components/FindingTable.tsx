@@ -7,12 +7,12 @@ export function FindingTable({ limit }: { limit?: number }) {
   return (
     <div className="overflow-x-auto">
       <table className="ledger-table">
-        <caption className="sr-only">Selected published audit reports by Taichi principals</caption>
+        <caption className="sr-only">Published audit reports by Taichi principals</caption>
         <thead>
           <tr>
             <th scope="col">Protocol</th>
             <th scope="col">Stack</th>
-            <th scope="col">Reviewed Subsystem</th>
+            <th scope="col">Scope</th>
             <th scope="col" className="num-col">
               Findings
             </th>
@@ -27,10 +27,10 @@ export function FindingTable({ limit }: { limit?: number }) {
               <th scope="row">
                 <span className="font-bold text-[var(--color-ink)]">{report.project}</span>
                 <span className="ml-2 font-mono text-xs font-normal text-[var(--color-faint)]">{report.year}</span>
-                <span className="mt-0.5 block text-xs font-normal text-[var(--color-muted)]">{report.attribution}</span>
+                <span className="mt-0.5 block text-xs font-normal text-[var(--color-muted)]">{report.context}</span>
               </th>
               <td>
-                <span className="badge-neutral">{report.ecosystem}</span>
+                <span className="badge-neutral">{report.stack}</span>
               </td>
               <td className="text-[var(--color-muted)]">{report.scope}</td>
               <td className="num-col font-semibold text-[var(--color-danger)]">{report.findings}</td>

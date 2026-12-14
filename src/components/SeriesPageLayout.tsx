@@ -15,16 +15,12 @@ export interface SeriesChapter {
 }
 
 export interface SeriesPageProps {
-  badgeIcon?: React.ReactNode
   badgeLabel: string
   title: string
   seriesPath: string
   subtitle: string
-  heroGradient?: string
   chapters: SeriesChapter[]
-  chaptersHeading: string
   emptyText: string
-  focusAreas?: Array<{ title: string; description: string }>
 }
 
 function readingMinutes(value: string): number {
@@ -39,9 +35,7 @@ export default function SeriesPageLayout({
   seriesPath,
   subtitle,
   chapters,
-  chaptersHeading,
   emptyText,
-  focusAreas = [],
 }: SeriesPageProps) {
   const latest = chapters.reduce<string | null>((current, chapter) => {
     if (!current) return chapter.date
@@ -81,52 +75,46 @@ export default function SeriesPageLayout({
           <div>
             <Link
               href="/blog"
-              className="mb-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-muted)] no-underline hover:text-[var(--color-accent)]"
+              className="mb-3 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-muted)] no-underline hover:text-[var(--color-accent)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Research Archive
             </Link>
             <div>
               <div className="kicker">{badgeLabel}</div>
             </div>
-            <h1 className="hero-headline !text-[clamp(2.4rem,4.6vw,4.1rem)]">{title}</h1>
+            <h1 className="hero-headline !text-[clamp(2.1rem,4vw,3.4rem)]">{title}</h1>
             <p className="hero-summary">{subtitle}</p>
           </div>
 
           <aside className="dossier-card" aria-label="Series overview">
             <div className="dossier-topbar">
-              <span>Monograph Index</span>
-              <span>Peer-Reviewed</span>
+              <span>Series Summary</span>
+              <span>Source Walkthrough</span>
             </div>
 
             <div className="grid grid-cols-3 border-b border-[var(--color-line)] bg-[var(--color-surface)]">
               <div className="dossier-metric">
                 <strong>{chapters.length}</strong>
-                <span>Chapters</span>
+                <span>Articles</span>
               </div>
               <div className="dossier-metric">
                 <strong>{totalMinutes}m</strong>
-                <span>Reading Time</span>
+                <span>Total Read</span>
               </div>
               <div className="dossier-metric">
                 <strong>{latest ? new Date(latest).getUTCFullYear() : '—'}</strong>
-                <span>Published</span>
+                <span>Updated</span>
               </div>
             </div>
 
-            <div className="flex flex-1 flex-col justify-center gap-3 p-5">
+            <div className="flex flex-1 flex-col justify-center gap-2.5 p-5">
               <Link href={startHref} className="btn-primary !w-full">
-                Begin with Part 1 <ArrowRight size={15} aria-hidden="true" />
+                Start Part 1 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <a href="/feed.xml" className="btn-secondary !w-full font-mono !text-xs">
-                <Rss size={13} aria-hidden="true" /> Follow via RSS
+                <Rss size={13} aria-hidden="true" /> RSS Feed
               </a>
             </div>
-
-            {latest ? (
-              <div className="dossier-foot font-mono text-xs text-[var(--color-faint)]">
-                <span>Latest chapter: {formatDate(latest)}</span>
-              </div>
-            ) : null}
           </aside>
         </div>
       </section>
@@ -134,9 +122,9 @@ export default function SeriesPageLayout({
       <section id="chapters" className="studio-section">
         <div className="taichi-sheet rail-layout">
           <div className="rail-head">
-            <div className="kicker">Reading Order</div>
-            <h2>{chaptersHeading}</h2>
-            <p>Each chapter builds directly on the state model and invariants established in the preceding part.</p>
+            <div className="kicker">Chapters</div>
+            <h2>Reading order</h2>
+            <p>Articles build sequentially on the state model established in earlier parts.</p>
           </div>
 
           {chapters.length === 0 ? (
@@ -149,7 +137,7 @@ export default function SeriesPageLayout({
                 <li key={chapter.slug} className={idx > 0 ? 'border-t border-[var(--color-line)]' : undefined}>
                   <Link
                     href={`/blog/${chapter.slug}`}
-                    className="group grid gap-4 p-5 no-underline transition-colors hover:bg-[var(--color-canvas)] sm:grid-cols-[3.5rem_1fr_auto] sm:items-center sm:p-6"
+                    className="group grid gap-4 p-5 no-underline transition-colors hover:bg-[var(--color-canvas)] sm:grid-cols-[3rem_1fr_auto] sm:items-center"
                   >
                     <span className="font-mono text-sm font-bold text-[var(--color-accent)]">
                       {Number.isFinite(chapter.partNumber) && chapter.partNumber !== Number.MAX_SAFE_INTEGER
@@ -157,10 +145,10 @@ export default function SeriesPageLayout({
                         : '—'}
                     </span>
                     <div>
-                      <h3 className="text-lg font-bold tracking-tight text-[var(--color-ink)] group-hover:text-[var(--color-accent)]">
+                      <h3 className="text-base font-bold tracking-tight text-[var(--color-ink)] group-hover:text-[var(--color-accent)] sm:text-lg">
                         {chapter.title}
                       </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-muted)]">{chapter.excerpt}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">{chapter.excerpt}</p>
                     </div>
                     <div className="font-mono text-xs text-[var(--color-faint)] sm:text-right">
                       <div>{chapter.readTime}</div>
@@ -173,29 +161,6 @@ export default function SeriesPageLayout({
           )}
         </div>
       </section>
-
-      {focusAreas.length > 0 ? (
-        <section className="studio-section alt-surface">
-          <div className="taichi-sheet rail-layout">
-            <div className="rail-head">
-              <div className="kicker">Audit Lenses</div>
-              <h2>What this series trains you to verify.</h2>
-            </div>
-
-            <div className={focusAreas.length === 3 ? 'architectural-grid-3' : 'architectural-grid-2'}>
-              {focusAreas.map((area, idx) => (
-                <div key={area.title} className="grid-cell">
-                  <div>
-                    <span className="cell-index">LENS 0{idx + 1}</span>
-                    <h3>{area.title}</h3>
-                    <p>{area.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <ContactSection />
     </PageShell>

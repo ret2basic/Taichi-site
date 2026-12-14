@@ -29,30 +29,12 @@ export default function SolanaSecuritySeriesPage() {
 
   return (
     <SeriesPageLayout
-      badgeLabel="4-Part Runtime Playbook"
+      badgeLabel="4-Part Series · Solana / Anchor"
       title="Solana & Token-2022 Security Series"
       seriesPath="/solana-security"
-      subtitle="A reviewer-focused playbook covering Solana system-account initialization, Anchor constraint boundaries, cached Account<T> deserialization across CPIs, and Token-2022 extension accounting."
+      subtitle="System-account creation, Anchor initialization constraints, cached Account<T> deserialization across CPIs, and Token-2022 transfer-fee extensions."
       chapters={chapters}
-      chaptersHeading="Read the playbook in sequence."
-      emptyText="The Solana Security chapters will appear here as soon as they are published."
-      focusAreas={[
-        {
-          title: 'Account ownership & lamport funding',
-          description:
-            'Verify which program owns an account at each instruction boundary, pre-funded rent pitfalls, and signer authority checks.',
-        },
-        {
-          title: 'Stale CPI state & reload() boundaries',
-          description:
-            'Distinguish deserialized Rust structs in memory from underlying AccountInfo buffers mutated by cross-program invocations.',
-        },
-        {
-          title: 'SPL vs Token-2022 layout & fees',
-          description:
-            'Reconcile mint transfer-fee extensions and variable account sizes against what vault handlers credit to depositors.',
-        },
-      ]}
+      emptyText="Chapters will appear here once published."
     />
   )
 }

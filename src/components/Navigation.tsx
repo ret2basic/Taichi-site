@@ -6,14 +6,11 @@ import { usePathname } from 'next/navigation'
 import { ArrowRight, Menu } from 'lucide-react'
 import BrandMark from './BrandMark'
 import DarkModeToggle from './DarkModeToggle'
-import { AUDIT_REQUEST_PATH } from '@/lib/constants'
 
 const pages = [
-  { name: 'Work', href: '/work' },
-  { name: 'Services', href: '/services' },
-  { name: 'Team', href: '/#team' },
+  { name: 'Principals', href: '/#principals' },
+  { name: 'Audit Record', href: '/work' },
   { name: 'Research', href: '/blog' },
-  { name: 'About', href: '/about' },
 ]
 
 export default function Navigation() {
@@ -34,10 +31,12 @@ export default function Navigation() {
   }, [path])
 
   const links = pages.map(({ name, href }) => {
+    const isRoute = !href.includes('#')
     const active =
-      path === href ||
-      path.startsWith(href + '/') ||
-      (href === '/blog' && ['/solana-security', '/morpho'].includes(path))
+      isRoute &&
+      (path === href ||
+        path.startsWith(href + '/') ||
+        (href === '/blog' && ['/solana-security', '/morpho'].includes(path)))
     return (
       <Link key={href} href={href} aria-current={active ? 'page' : undefined}>
         {name}
@@ -51,7 +50,6 @@ export default function Navigation() {
         <Link href="/" className="site-wordmark" aria-label="Taichi Audit Group, home">
           <BrandMark className="h-8 w-8" />
           <span>Taichi Audit</span>
-          <span className="wordmark-sub">Protocol Security</span>
         </Link>
 
         <nav aria-label="Primary navigation" className="site-menu">
@@ -60,13 +58,8 @@ export default function Navigation() {
 
         <div className="masthead-actions">
           <DarkModeToggle />
-          <Link
-            className="btn-primary btn-nav"
-            href={AUDIT_REQUEST_PATH}
-            data-umami-event="nav-request-audit"
-            aria-current={path === AUDIT_REQUEST_PATH ? 'page' : undefined}
-          >
-            Request Audit <ArrowRight aria-hidden="true" size={14} />
+          <Link className="btn-primary btn-nav" href="/#book" data-umami-event="nav-book-audit">
+            Book an Audit <ArrowRight aria-hidden="true" size={14} />
           </Link>
           <details
             ref={menu}

@@ -29,25 +29,12 @@ export default function MorphoPage() {
 
   return (
     <SeriesPageLayout
-      badgeLabel="5-Part Source Monograph"
+      badgeLabel="5-Part Series · DeFi Lending"
       title="Morpho Blue & MetaMorpho Internals"
       seriesPath="/morpho"
-      subtitle="A source-level path through Morpho Blue: market share accounting, AdaptiveCurveIRM calculus, 10^36 oracle scaling, MetaMorpho queues, and integration security risks."
+      subtitle="Market share accounting, AdaptiveCurveIRM math, 10^36 oracle scaling, MetaMorpho queues, and integration risks."
       chapters={chapters}
-      chaptersHeading="Read the monograph in sequence."
-      emptyText="The Morpho Internals chapters will appear here as soon as they are published."
-      focusAreas={[
-        {
-          title: 'Trace exact state transitions',
-          description:
-            'Follow how supply, borrow, liquidation, and MetaMorpho market reallocation mutate storage variables and liquidity availability.',
-        },
-        {
-          title: 'Verify fixed-point math & scaling',
-          description:
-            'Derive WAD/RAY rate curves, 10^36 oracle price conversions across mismatched token decimals, and rounding direction invariants.',
-        },
-      ]}
+      emptyText="Chapters will appear here once published."
     />
   )
 }

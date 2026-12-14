@@ -19,29 +19,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${SITE_URL}/blog`,
-      lastModified: latestPostChange(posts),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/about`,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}/services`,
+      url: `${SITE_URL}/work`,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
-      url: `${SITE_URL}/work`,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}/request-audit`,
-      changeFrequency: 'monthly',
+      url: `${SITE_URL}/blog`,
+      lastModified: latestPostChange(posts),
+      changeFrequency: 'weekly',
       priority: 0.8,
     },
     {

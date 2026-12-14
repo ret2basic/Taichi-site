@@ -1,13 +1,12 @@
 import Link from 'next/link'
 import BrandMark from './BrandMark'
 import {
-  AUDIT_REQUEST_PATH,
-  COFOUNDER_URL,
   DEFIHACKLABS_URL,
-  EMAIL,
-  FOUNDER_URL,
   GITHUB_URL,
-  TELEGRAM_URL,
+  JESJUPYTER_URL,
+  RET2BASIC_URL,
+  SITE_EMAIL,
+  TELEGRAM_GROUP_URL,
   TWITTER_URL,
   WRITEUPS_URL,
 } from '@/lib/constants'
@@ -19,12 +18,12 @@ export default function Footer() {
         <div>
           <Link href="/" className="site-wordmark">
             <BrandMark className="h-8 w-8" />
-            <span>Taichi Audit Group</span>
+            <span>Taichi Audit</span>
           </Link>
           <p className="mt-3 max-w-xs text-xs leading-relaxed text-[var(--color-muted)]">
-            Independent protocol security reviews and source-level research across EVM, Move, Solana, CosmWasm, Rust and ZK.
+            Two-partner protocol security practice founded by ret2basic.eth and JesJupyter.
           </p>
-          <p className="mt-4 font-mono text-[0.7rem] text-[var(--color-faint)]">
+          <p className="mt-3 font-mono text-[0.7rem] text-[var(--color-faint)]">
             © {new Date().getFullYear()} Taichi Audit Group
           </p>
         </div>
@@ -32,19 +31,18 @@ export default function Footer() {
         <nav aria-label="Practice">
           <div className="footer-col-label">Practice</div>
           <div className="footer-links">
-            <Link href="/work">Public Work &amp; Record</Link>
-            <Link href="/services">Audit Services</Link>
-            <Link href="/about">Team &amp; Methodology</Link>
-            <Link href={AUDIT_REQUEST_PATH}>Request an Audit</Link>
+            <Link href="/#principals">Principals</Link>
+            <Link href="/work">Audit Record &amp; Reports</Link>
+            <Link href="/#book">Book an Audit</Link>
           </div>
         </nav>
 
         <nav aria-label="Research">
           <div className="footer-col-label">Research</div>
           <div className="footer-links">
-            <Link href="/blog">All Research Monographs</Link>
-            <Link href="/morpho">Morpho Internals (5 Parts)</Link>
-            <Link href="/solana-security">Solana Security (4 Parts)</Link>
+            <Link href="/blog">All 12 Articles</Link>
+            <Link href="/morpho">Morpho Internals (5)</Link>
+            <Link href="/solana-security">Solana Security (4)</Link>
             <a href={WRITEUPS_URL} target="_blank" rel="noopener noreferrer">
               CTF Writeups ↗
             </a>
@@ -52,11 +50,17 @@ export default function Footer() {
           </div>
         </nav>
 
-        <nav aria-label="Channels">
-          <div className="footer-col-label">Direct &amp; External</div>
+        <nav aria-label="Principals and channels">
+          <div className="footer-col-label">Principals &amp; Contact</div>
           <div className="footer-links">
-            <a href={`mailto:${EMAIL}`} className="font-mono text-xs text-[var(--color-ink)]">
-              {EMAIL}
+            <a href={`mailto:${SITE_EMAIL}`} className="font-mono text-xs text-[var(--color-ink)]">
+              {SITE_EMAIL}
+            </a>
+            <a href={RET2BASIC_URL} target="_blank" rel="noopener noreferrer">
+              ret2basic.eth (ret2basic.me) ↗
+            </a>
+            <a href={JESJUPYTER_URL} target="_blank" rel="noopener noreferrer">
+              JesJupyter (jesjupyter.xyz) ↗
             </a>
             <a href={TWITTER_URL} target="_blank" rel="noopener noreferrer">
               X / @taichiaudit ↗
@@ -64,14 +68,8 @@ export default function Footer() {
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
               GitHub ↗
             </a>
-            <a href={FOUNDER_URL} target="_blank" rel="noopener noreferrer">
-              ret2basic.eth (ret2basic.me) ↗
-            </a>
-            <a href={COFOUNDER_URL} target="_blank" rel="noopener noreferrer">
-              JesJupyter (jesjupyter.xyz) ↗
-            </a>
-            <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-              Telegram Community ↗
+            <a href={TELEGRAM_GROUP_URL} target="_blank" rel="noopener noreferrer">
+              Telegram Group ↗
             </a>
             <a href={DEFIHACKLABS_URL} target="_blank" rel="noopener noreferrer">
               DeFiHackLabs ↗
