@@ -9,7 +9,7 @@ import { contestPodiums, ctfRecords, disclosures, taichiDirectAudits } from '@/l
 
 export const metadata = pageMetadata(
   'Audit Record & Public Reports',
-  'Taichi Audit client reviews, published audit reports, live bug bounties, GitHub Security Advisories, and competition placements by ret2basic.eth and JesJupyter.',
+  'Published audit reports, flagship protocol engagements, live bug bounties, GitHub Security Advisories, and competition placements by ret2basic.eth and JesJupyter.',
   '/work',
 )
 
@@ -17,76 +17,18 @@ export default function WorkPage() {
   return (
     <PageShell>
       <PageIntro kicker="Audit Record" title="Public reports, engagements & disclosures">
-        Verified audit record of co-founders ret2basic.eth and JesJupyter across direct Taichi engagements, partner
-        reviews, coordinated disclosures, and public competitions.
+        Verified audit record of co-founders ret2basic.eth and JesJupyter across partner and direct protocol reviews,
+        coordinated disclosures, and public competitions.
       </PageIntro>
 
       <StatsSection />
 
-      <section id="direct-audits" className="studio-section">
+      <section id="reports" className="studio-section">
         <div className="taichi-sheet rail-layout">
           <div className="rail-head">
-            <div className="kicker">01 · Taichi Audit</div>
-            <h2>Direct engagements</h2>
-            <p>Independent reviews contracted directly with Taichi Audit.</p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="ledger-table">
-              <caption className="sr-only">Direct Taichi Audit client engagements</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Protocol</th>
-                  <th scope="col">Stack</th>
-                  <th scope="col">Scope</th>
-                  <th scope="col" className="num-col">
-                    Findings
-                  </th>
-                  <th scope="col" className="num-col">
-                    Source
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {taichiDirectAudits.map((eng) => (
-                  <tr key={eng.project}>
-                    <th scope="row" className="font-bold text-[var(--color-ink)]">
-                      {eng.project}
-                      <span className="ml-2 font-mono text-xs font-normal text-[var(--color-faint)]">{eng.year}</span>
-                    </th>
-                    <td>
-                      <span className="badge-neutral">{eng.stack}</span>
-                    </td>
-                    <td className="text-[var(--color-muted)]">{eng.scope}</td>
-                    <td className="num-col font-semibold text-[var(--color-danger)]">{eng.findings}</td>
-                    <td className="num-col">
-                      {eng.href ? (
-                        <a
-                          href={eng.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline"
-                        >
-                          Report <ArrowUpRight size={13} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="font-mono text-xs text-[var(--color-faint)]">Private</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="reports" className="studio-section alt-surface">
-        <div className="taichi-sheet rail-layout">
-          <div className="rail-head">
-            <div className="kicker">02 · Public Reports</div>
+            <div className="kicker">01 · Public Reports</div>
             <h2>Published audit reports</h2>
-            <p>Publicly readable security reports authored across Taichi and partner audit engagements.</p>
+            <p>Publicly readable security reports authored across partner and direct audit engagements.</p>
             <div className="mt-3 flex flex-col gap-2">
               <a
                 className="inline-action !mt-0"
@@ -110,10 +52,10 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <section id="disclosures" className="studio-section">
+      <section id="disclosures" className="studio-section alt-surface">
         <div className="taichi-sheet rail-layout">
           <div className="rail-head">
-            <div className="kicker">03 · Disclosures</div>
+            <div className="kicker">02 · Disclosures</div>
             <h2>Bounties &amp; advisories</h2>
             <p>35 confirmed mainnet bug bounties and coordinated vulnerability disclosures.</p>
             <a href={`${JESJUPYTER_URL}bounty/`} target="_blank" rel="noopener noreferrer" className="inline-action">
@@ -150,10 +92,10 @@ export default function WorkPage() {
         </div>
       </section>
 
-      <section id="podiums" className="studio-section alt-surface">
+      <section id="podiums" className="studio-section">
         <div className="taichi-sheet rail-layout">
           <div className="rail-head">
-            <div className="kicker">04 · Competitions</div>
+            <div className="kicker">03 · Competitions</div>
             <h2>Contest podiums &amp; CTFs</h2>
             <p>11 first-place and 21+ Top-3 competition finishes alongside global Web3 CTF placements.</p>
             <div className="mt-3 flex flex-col gap-2">
@@ -240,6 +182,64 @@ export default function WorkPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="direct-audits" className="studio-section alt-surface">
+        <div className="taichi-sheet rail-layout">
+          <div className="rail-head">
+            <div className="kicker">04 · Taichi Audit</div>
+            <h2>Direct engagements</h2>
+            <p>Publicly listable reviews contracted directly with Taichi Audit (excluding active NDA engagements).</p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="ledger-table">
+              <caption className="sr-only">Direct Taichi Audit client engagements</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Protocol</th>
+                  <th scope="col">Stack</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col" className="num-col">
+                    Findings
+                  </th>
+                  <th scope="col" className="num-col">
+                    Source
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {taichiDirectAudits.map((eng) => (
+                  <tr key={eng.project}>
+                    <th scope="row" className="font-bold text-[var(--color-ink)]">
+                      {eng.project}
+                      <span className="ml-2 font-mono text-xs font-normal text-[var(--color-faint)]">{eng.year}</span>
+                    </th>
+                    <td>
+                      <span className="badge-neutral">{eng.stack}</span>
+                    </td>
+                    <td className="text-[var(--color-muted)]">{eng.scope}</td>
+                    <td className="num-col font-semibold text-[var(--color-danger)]">{eng.findings}</td>
+                    <td className="num-col">
+                      {eng.href ? (
+                        <a
+                          href={eng.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent)] hover:underline"
+                        >
+                          Report <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="font-mono text-xs text-[var(--color-faint)]">Private</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>

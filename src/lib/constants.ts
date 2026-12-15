@@ -65,7 +65,7 @@ export const PRINCIPALS: PrincipalProfile[] = [
     ],
     bio: 'Independent multi-VM auditor since 2023. Holds OSCP, eCXD, CRTO, CRTP, and eWPTX offensive security certifications.',
     affiliations: 'Zenith, Plainshift, yAudit · ex-Sigma Prime & zkSecurity',
-    selectedProtocols: 'Bridge, Reth, Taiko, Echelon, Axis, Yield Basis DAO, Centrifuge V3, Dolomite',
+    selectedProtocols: 'Bridge, Reth, Taiko, MegaEVM, USD1 (Canton), Paxos, 0x, Dolomite, Centrifuge',
     stacks: ['EVM', 'Move (Aptos & Sui)', 'Solana', 'CosmWasm', 'Rust / revm', 'Circom / ZK', 'FunC', 'Daml'],
   },
   {
@@ -83,7 +83,7 @@ export const PRINCIPALS: PrincipalProfile[] = [
     ],
     bio: 'Blockchain security researcher focused on Solana, EVM, and cross-runtime protocol lifecycles, with 13 coordinated disclosures (11 published GHSAs).',
     affiliations: 'Cyfrin, Pashov Audit Group, Fuzzland, FailSafe, Plainshift · Certified Daml Developer',
-    selectedProtocols: 'Pump.fun, Securitize, Virtuals, USD1 (Canton), Zama (FHE), Deriverse, StarkWare',
+    selectedProtocols: 'Securitize, Pump.fun, Zama, Virtuals, USD1 (Canton), StarkWare, Dolomite, Bancor, Story Protocol',
     stacks: ['Solana / Rust', 'EVM', 'Move', 'Cairo', 'Daml / Canton', 'Go', 'TypeScript', 'ZK & FHE'],
   },
 ]

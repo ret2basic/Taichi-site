@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { JESJUPYTER_URL, RET2BASIC_URL, STACKS, STATS } from '@/lib/constants'
-import { taichiDirectAudits } from '@/lib/reports'
+import { heroFlagshipAudits } from '@/lib/reports'
 
 export default function HeroSection() {
   return (
@@ -81,30 +81,26 @@ export default function HeroSection() {
           </div>
 
           <div className="border-b border-[var(--color-line)] bg-[var(--color-elevated)] px-4 py-2 font-mono text-[0.68rem] font-semibold uppercase tracking-wider text-[var(--color-faint)]">
-            Direct Taichi Audit Engagements
+            Flagship Protocol Reviews
           </div>
 
           <ul className="dossier-list">
-            {taichiDirectAudits.map((eng) => (
+            {heroFlagshipAudits.map((eng) => (
               <li key={eng.project} className="dossier-row">
                 <div>
-                  {eng.href ? (
-                    <a
-                      href={eng.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="dossier-proj inline-flex items-center gap-1 hover:text-[var(--color-accent)]"
-                    >
-                      {eng.project} <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <span className="dossier-proj">{eng.project}</span>
-                  )}
+                  <a
+                    href={eng.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="dossier-proj inline-flex items-center gap-1 hover:text-[var(--color-accent)]"
+                  >
+                    {eng.project} <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
                   <span className="dossier-sub">
-                    {eng.year} · {eng.stack} · {eng.scope}
+                    {eng.stack} · {eng.scope}
                   </span>
                 </div>
-                <span className="badge-vermilion">{eng.findings}</span>
+                <span className="badge-vermilion">{eng.badge}</span>
               </li>
             ))}
           </ul>

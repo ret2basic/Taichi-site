@@ -1,3 +1,11 @@
+export interface HeroFlagshipAudit {
+  project: string
+  stack: string
+  scope: string
+  badge: string
+  href: string
+}
+
 export interface TaichiDirectAudit {
   project: string
   year: string
@@ -53,8 +61,43 @@ export interface CtfRecord {
 }
 
 /**
- * Direct client engagements delivered under Taichi Audit
+ * Above-the-fold flagship protocol reviews by the two principals
  * (cross-verified from ret2basic.me/audits.html and jesjupyter.xyz/portfolio/)
+ */
+export const heroFlagshipAudits: HeroFlagshipAudit[] = [
+  {
+    project: 'Bridge',
+    stack: 'EVM · Move · Solana',
+    scope: 'Multi-chain stablecoin & spender infrastructure (5 audits)',
+    badge: '6 High · 27 Med',
+    href: 'https://www.bridge.xyz',
+  },
+  {
+    project: 'Securitize',
+    stack: 'Solana / Rust',
+    scope: 'Institutional RWA bridge, on/off-ramp & SPL ACL',
+    badge: '10 Reviews · 6 Reports',
+    href: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2026-04-30-cyfrin-securitize-solana-bridge-v2.1.pdf',
+  },
+  {
+    project: 'Reth',
+    stack: 'Rust',
+    scope: 'Ethereum execution client, revm, consensus & ECIES',
+    badge: '4 Crit · 6 High · 8 Med',
+    href: 'https://github.com/sigp/public-audits/blob/master/reports/reth/review.pdf',
+  },
+  {
+    project: 'Pump.fun',
+    stack: 'Solana / Rust',
+    scope: 'Solana token launchpad & evolving program surface',
+    badge: '4 Reviews · 23 Findings',
+    href: 'https://pump.fun',
+  },
+]
+
+/**
+ * Publicly listable direct engagements delivered under Taichi Audit
+ * (archived on /work only)
  */
 export const taichiDirectAudits: TaichiDirectAudit[] = [
   {
@@ -63,13 +106,6 @@ export const taichiDirectAudits: TaichiDirectAudit[] = [
     stack: 'EVM',
     scope: 'Credit-facility lending & receivables pools',
     findings: '3 High · 11 Medium',
-  },
-  {
-    project: 'Psy',
-    year: '2025',
-    stack: 'ZK',
-    scope: 'Zero-knowledge proving & node infrastructure',
-    findings: '9 High/Crit · 14 Medium',
   },
   {
     project: 'LazyOtter',
@@ -89,8 +125,8 @@ export const taichiDirectAudits: TaichiDirectAudit[] = [
 ]
 
 /**
- * Major protocol systems reviewed by the two principals across direct and partner engagements
- * (strictly from ret2basic.me and jesjupyter.xyz)
+ * Flagship protocol systems reviewed by the two principals across direct and partner engagements
+ * (strictly verified from ret2basic.me and jesjupyter.xyz)
  */
 export const notableProtocolWork: NotableProtocolWork[] = [
   {
@@ -108,16 +144,9 @@ export const notableProtocolWork: NotableProtocolWork[] = [
     summary: 'Institutional RWA SVM on/off-ramp, cross-chain bridge, SPL access control, whitelister and router.',
     record: '10 reviews · 21 findings (3H/C · 2M · 16L)',
     context: 'JesJupyter · Cyfrin',
-    reportHref: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2026-04-30-cyfrin-securitize-solana-bridge-v2.1.pdf',
+    reportHref:
+      'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2026-04-30-cyfrin-securitize-solana-bridge-v2.1.pdf',
     reportLabel: '6 public reports',
-  },
-  {
-    protocol: 'Pump.fun',
-    website: 'https://pump.fun',
-    stack: 'Solana / Rust',
-    summary: 'Four recurring security reviews across the Solana token launchpad and evolving program surface.',
-    record: '4 reviews · 23 findings (1H/C · 3M · 19L)',
-    context: 'JesJupyter · Pashov',
   },
   {
     protocol: 'Reth',
@@ -130,6 +159,14 @@ export const notableProtocolWork: NotableProtocolWork[] = [
     reportLabel: 'Public report',
   },
   {
+    protocol: 'Pump.fun',
+    website: 'https://pump.fun',
+    stack: 'Solana / Rust',
+    summary: 'Four recurring security reviews across the Solana token launchpad and evolving program surface.',
+    record: '4 reviews · 23 findings (1H/C · 3M · 19L)',
+    context: 'JesJupyter · Pashov',
+  },
+  {
     protocol: 'Taiko',
     website: 'https://taiko.xyz',
     stack: 'EVM · ZK',
@@ -140,20 +177,12 @@ export const notableProtocolWork: NotableProtocolWork[] = [
     reportLabel: 'Public report',
   },
   {
-    protocol: 'Virtuals',
-    website: 'https://www.virtuals.io',
-    stack: 'EVM',
-    summary: 'Six reviews across the AI agent launchpad upgrades and Agent Commerce Protocol (ACP) settlement.',
-    record: '6 reviews · 43+ findings (6H/C · 14M · 23L)',
-    context: 'JesJupyter · FailSafe',
-  },
-  {
-    protocol: 'USD1 (Canton)',
-    website: 'https://worldlibertyfinancial.com/usd1',
-    stack: 'Daml / Canton',
-    summary: 'Institutional stablecoin token and pre-approval workflows in the Daml / Canton execution environment.',
-    record: 'Co-reviewed by both principals',
-    context: 'ret2basic.eth & JesJupyter',
+    protocol: 'MegaEVM',
+    website: 'https://www.megaeth.com',
+    stack: 'Rust / revm',
+    summary: 'High-throughput EVM execution engine review covering custom revm state-transition changes.',
+    record: '8 findings (2H · 6M)',
+    context: 'ret2basic.eth · Plainshift',
   },
   {
     protocol: 'Zama',
@@ -164,25 +193,50 @@ export const notableProtocolWork: NotableProtocolWork[] = [
     context: 'JesJupyter · Burra Sec',
   },
   {
-    protocol: 'Echelon & Axis',
-    website: 'https://echelon.market',
-    stack: 'Move · EVM',
-    summary: 'Move yield-trading & isolated MetaMorpho vaults for Echelon; CCIP bridge & stablecoin protocol for Axis.',
-    record: '4 audits · 17 findings (2C · 6H · 6M · 3L)',
-    context: 'ret2basic.eth · Plainshift',
+    protocol: 'USD1 (Canton)',
+    website: 'https://worldlibertyfinancial.com/usd1',
+    stack: 'Daml / Canton',
+    summary: 'Institutional stablecoin token and pre-approval workflows in the Daml / Canton execution environment.',
+    record: '2 reviews · 1H · 2M · 3L',
+    context: 'ret2basic.eth & JesJupyter',
+  },
+  {
+    protocol: 'Virtuals',
+    website: 'https://www.virtuals.io',
+    stack: 'EVM',
+    summary: 'Six reviews across the AI agent launchpad upgrades and Agent Commerce Protocol (ACP) settlement.',
+    record: '6 reviews · 43+ findings (6H/C · 14M · 23L)',
+    context: 'JesJupyter · FailSafe',
+  },
+  {
+    protocol: 'Dolomite',
+    website: 'https://dolomite.io',
+    stack: 'EVM',
+    summary: 'Margin lending, isolated collateral and virtual-liquidity money market architecture.',
+    record: '12 findings (2C · 2H · 8M)',
+    context: 'ret2basic.eth & JesJupyter · Fuzzland',
+  },
+  {
+    protocol: 'Centrifuge',
+    website: 'https://centrifuge.io',
+    stack: 'EVM · LayerZero',
+    summary: 'Centrifuge V3 institutional RWA pools, deployment scripts review and LayerZero token bridge.',
+    record: '3 reviews · 1H · 2M · 1L',
+    context: 'ret2basic.eth & JesJupyter · yAudit / Burra Sec',
+    reportHref: 'https://reports.electisec.com/2025-07-centrifuge',
+    reportLabel: 'Public report',
+  },
+  {
+    protocol: 'Paxos',
+    website: 'https://www.paxos.com',
+    stack: 'EVM',
+    summary: 'Regulated tokenized gold (PAXG/XAU) vault architecture and yield strategy upgrade review.',
+    record: '2 findings (1H · 1M)',
+    context: 'ret2basic.eth · yAudit',
   },
 ]
 
 export const publishedReports: PublishedReportRecord[] = [
-  {
-    project: 'LazyOtter',
-    year: '2024',
-    stack: 'EVM',
-    context: 'Taichi Audit',
-    scope: 'ERC-4626 multi-strategy yield vault',
-    findings: '1H · 10M',
-    href: 'https://hackmd.io/Cnca7g23RdiUJCdZKh06lw',
-  },
   {
     project: 'Securitize Solana Bridge',
     year: '2026',
@@ -191,15 +245,6 @@ export const publishedReports: PublishedReportRecord[] = [
     scope: 'Institutional RWA bridge, on/off-ramp & SPL ACL (6 reports)',
     findings: '3H/C · 2M',
     href: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2026-04-30-cyfrin-securitize-solana-bridge-v2.1.pdf',
-  },
-  {
-    project: 'Deriverse',
-    year: '2025',
-    stack: 'Solana / Rust',
-    context: 'JesJupyter · Cyfrin',
-    scope: 'On-chain order-book DEX & perpetuals',
-    findings: '9H/C · 14M',
-    href: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2025-12-15-cyfrin-deriverse-dex-v2.0.pdf',
   },
   {
     project: 'Reth',
@@ -220,6 +265,15 @@ export const publishedReports: PublishedReportRecord[] = [
     href: 'https://github.com/sigp/public-audits/blob/master/reports/taiko/review.pdf',
   },
   {
+    project: 'Centrifuge V3',
+    year: '2025',
+    stack: 'EVM',
+    context: 'ret2basic.eth · yAudit',
+    scope: 'Real-world asset (RWA) protocol & deployment review',
+    findings: '1H · 2M',
+    href: 'https://reports.electisec.com/2025-07-centrifuge',
+  },
+  {
     project: 'Yield Basis DAO',
     year: '2025',
     stack: 'EVM',
@@ -229,13 +283,22 @@ export const publishedReports: PublishedReportRecord[] = [
     href: 'https://reports.electisec.com/2025-07-YieldBasis-Update',
   },
   {
-    project: 'Centrifuge V3',
-    year: '2025',
+    project: 'Story Protocol (IP Derivative Agent)',
+    year: '2026',
     stack: 'EVM',
-    context: 'ret2basic.eth · yAudit',
-    scope: 'Real-world asset (RWA) protocol & deployment review',
-    findings: '1H · 2M',
-    href: 'https://reports.electisec.com/2025-07-centrifuge',
+    context: 'JesJupyter · Cyfrin',
+    scope: 'Programmable IP licensing & derivative agent contracts',
+    findings: '1L',
+    href: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2026-01-15-cyfrin-story-ip-derivative-agent-v2.1.pdf',
+  },
+  {
+    project: 'Deriverse',
+    year: '2025',
+    stack: 'Solana / Rust',
+    context: 'JesJupyter · Cyfrin',
+    scope: 'On-chain order-book DEX & perpetuals',
+    findings: '9H/C · 14M',
+    href: 'https://github.com/Cyfrin/cyfrin-audit-reports/blob/main/reports/2025-12-15-cyfrin-deriverse-dex-v2.0.pdf',
   },
   {
     project: 'Bucket Launchpad',
@@ -254,6 +317,15 @@ export const publishedReports: PublishedReportRecord[] = [
     scope: 'Lending market & DEX reviews',
     findings: '10H/C · 13M',
     href: 'https://github.com/pashov/audits/blob/master/team/pdf/Hyperhyper-security-review_2025-03-30.pdf',
+  },
+  {
+    project: 'Mantle RewardStation',
+    year: '2024',
+    stack: 'EVM',
+    context: 'ret2basic.eth · Secure3',
+    scope: 'Ecosystem reward distribution contracts',
+    findings: '2M',
+    href: 'https://ret2basic.me/assets/RewardStation.pdf',
   },
   {
     project: 'Turbos & Kai Leverage',
@@ -282,17 +354,18 @@ export const publishedReports: PublishedReportRecord[] = [
     findings: '2M',
     href: 'https://tonbit.xyz/reports/20250402-FIVA-Final-Audit-Report.pdf',
   },
+  {
+    project: 'LazyOtter',
+    year: '2024',
+    stack: 'EVM',
+    context: 'Taichi Audit',
+    scope: 'ERC-4626 multi-strategy yield vault',
+    findings: '1H · 10M',
+    href: 'https://hackmd.io/Cnca7g23RdiUJCdZKh06lw',
+  },
 ]
 
 export const contestPodiums: ContestPodium[] = [
-  {
-    project: 'SuiDEX DualDefense',
-    platform: 'HackenProof',
-    stack: 'Move',
-    placement: '#1',
-    researcher: 'ret2basic.eth',
-    href: 'https://ret2basic.me/audits.html#move-suidex-dualdefense',
-  },
   {
     project: 'Coinbase SpendPermission',
     platform: 'Cantina',
@@ -300,6 +373,14 @@ export const contestPodiums: ContestPodium[] = [
     placement: '#1',
     researcher: 'JesJupyter',
     href: 'https://cantina.xyz/code/6837e02a-0a87-4577-a047-4e1ea71cff01/overview/leaderboard',
+  },
+  {
+    project: 'SuiDEX DualDefense',
+    platform: 'HackenProof',
+    stack: 'Move',
+    placement: '#1',
+    researcher: 'ret2basic.eth',
+    href: 'https://ret2basic.me/audits.html#move-suidex-dualdefense',
   },
   {
     project: 'Arcade.xyz',
