@@ -191,7 +191,7 @@ export default function WorkPage() {
           <div className="rail-head">
             <div className="kicker">04 · Taichi Audit</div>
             <h2>Direct engagements</h2>
-            <p>Publicly listable reviews contracted directly with Taichi Audit (excluding active NDA engagements).</p>
+            <p>Independent reviews contracted directly with Taichi Audit.</p>
           </div>
 
           <div className="overflow-x-auto">
@@ -212,7 +212,7 @@ export default function WorkPage() {
               </thead>
               <tbody>
                 {taichiDirectAudits.map((eng) => (
-                  <tr key={eng.project}>
+                  <tr key={`${eng.project}-${eng.year}-${eng.stack}`}>
                     <th scope="row" className="font-bold text-[var(--color-ink)]">
                       {eng.project}
                       <span className="ml-2 font-mono text-xs font-normal text-[var(--color-faint)]">{eng.year}</span>

@@ -96,8 +96,8 @@ export const heroFlagshipAudits: HeroFlagshipAudit[] = [
 ]
 
 /**
- * Publicly listable direct engagements delivered under Taichi Audit
- * (archived on /work only)
+ * Direct client engagements delivered under Taichi Audit
+ * (archived on /work only; temporarily anonymized items use '---redacted---')
  */
 export const taichiDirectAudits: TaichiDirectAudit[] = [
   {
@@ -106,6 +106,13 @@ export const taichiDirectAudits: TaichiDirectAudit[] = [
     stack: 'EVM',
     scope: 'Credit-facility lending & receivables pools',
     findings: '3 High · 11 Medium',
+  },
+  {
+    project: '---redacted---',
+    year: '2026',
+    stack: 'ZK',
+    scope: 'Zero-knowledge proof system',
+    findings: '2 Crit · 16 High · 32 Med',
   },
   {
     project: 'LazyOtter',
